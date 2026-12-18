@@ -1,0 +1,341 @@
+package com.kaahennaa.app;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.Message;
+import android.provider.MediaStore;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
+import androidx.webkit.ServiceWorkerClientCompat;
+import androidx.webkit.ServiceWorkerControllerCompat;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewFeature;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * KaaHennaa — Android WebView wrapper.
+ *
+ * Memuat file PWA (index.html, manifest.json, sw.js, icons) dari assets/www
+ * melalui WebViewAssetLoader di origin https://appassets.androidplatform.net
+ * sehingga localStorage, service worker, dan fetch ke Google Apps Script
+ * berjalan seperti di browser biasa.
+ *
+ * Bridge JavaScript (window.KaaHennaaApp):
+ *   - saveFile(filename, content, mimeType)  -> simpan ke folder Downloads
+ *   - shareFile(filename, content, mimeType) -> bagikan via menu Share Android
+ */
+public class MainActivity extends Activity {
+
+    private static final int REQ_FILE_CHOOSER = 1001;
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        final int bg = Color.parseColor("#f5efe6");
+
+        FrameLayout root = new FrameLayout(this);
+        root.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setBackgroundColor(bg);
+
+        webView = new WebView(this);
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.setBackgroundColor(bg);
+        root.addView(webView);
+        setContentView(root);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setLoadsImagesAutomatically(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setUserAgentString(s.getUserAgentString() + " KaaHennaaAndroid/1.0");
+
+        final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain(APP_HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        // Service worker juga diarahkan ke asset loader agar cache offline bekerja.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) {
+            try {
+                ServiceWorkerControllerCompat sw = ServiceWorkerControllerCompat.getInstance();
+                sw.setServiceWorkerClient(new ServiceWorkerClientCompat() {
+                    @Nullable
+                    @Override
+                    public WebResourceResponse shouldInterceptRequest(@NonNull WebResourceRequest request) {
+                        return assetLoader.shouldInterceptRequest(request.getUrl());
+                    }
+                });
+            } catch (Throwable ignored) {
+                // Service worker opsional — aset sudah lokal di APK.
+            }
+        }
+
+        webView.addJavascriptInterface(new Bridge(), "KaaHennaaApp");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Nullable
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse r = assetLoader.shouldInterceptRequest(request.getUrl());
+                if (r != null) return r;
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("https".equals(uri.getScheme()) && APP_HOST.equals(uri.getHost())) {
+                    return false; // biarkan dimuat di dalam WebView
+                }
+                openExternal(uri);
+                return true;
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                try {
+                    Intent intent = params.createIntent();
+                    startActivityForResult(intent, REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this,
+                            "Tidak bisa membuka pemilih file", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture,
+                                          Message resultMsg) {
+                // window.open(...) / target="_blank" → buka di browser eksternal (WA, Maps, dll).
+                final WebView temp = new WebView(MainActivity.this);
+                temp.getSettings().setJavaScriptEnabled(true);
+                temp.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        openExternal(request.getUrl());
+                        temp.destroy();
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(temp);
+                resultMsg.sendToTarget();
+                return true;
+            }
+        });
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl(START_URL);
+        }
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Aplikasi untuk membuka tautan tidak tersedia",
+                    Toast.LENGTH_SHORT).show();
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            if (filePathCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    results = new Uri[n];
+                    for (int i = 0; i < n; i++) {
+                        results[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) webView.saveState(outState);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.removeJavascriptInterface("KaaHennaaApp");
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    // ============================================================
+    // JS BRIDGE
+    // ============================================================
+    private class Bridge {
+
+        @JavascriptInterface
+        public void saveFile(String filename, String content, String mimeType) {
+            final String msg = writeToDownloads(filename, content, mimeType);
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }
+
+        @JavascriptInterface
+        public void shareFile(String filename, String content, String mimeType) {
+            try {
+                String name = safeName(filename);
+                File dir = new File(getCacheDir(), "shared");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    throw new IllegalStateException("folder cache tidak bisa dibuat");
+                }
+                File file = new File(dir, name);
+                try (FileOutputStream fos = new FileOutputStream(file)) {
+                    fos.write(bytesOf(content));
+                }
+                Uri uri = FileProvider.getUriForFile(
+                        MainActivity.this, getPackageName() + ".fileprovider", file);
+                String type = (mimeType == null || mimeType.isEmpty())
+                        ? "application/octet-stream" : mimeType;
+                final Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(type);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, name);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                final Intent chooser = Intent.createChooser(send, "Bagikan " + name);
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(chooser);
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this,
+                                "Tidak ada aplikasi untuk membagikan file", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "❌ Gagal membagikan: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }
+    }
+
+    private static byte[] bytesOf(String content) {
+        return content == null ? new byte[0] : content.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String safeName(String filename) {
+        String name = (filename == null ? "" : filename).trim();
+        name = name.replaceAll("[\\\\/:*?\"<>|\\r\\n]", "_");
+        if (name.isEmpty() || name.equals(".") || name.equals("..")) {
+            name = "kaahennaa-file.txt";
+        }
+        return name;
+    }
+
+    private String writeToDownloads(String filename, String content, String mimeType) {
+        String name = safeName(filename);
+        String type = (mimeType == null || mimeType.isEmpty())
+                ? "application/octet-stream" : mimeType;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                cv.put(MediaStore.Downloads.MIME_TYPE, type);
+                cv.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri uri = getContentResolver()
+                        .insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) return "❌ Gagal menyimpan file";
+                try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                    if (os == null) return "❌ Gagal menyimpan file";
+                    os.write(bytesOf(content));
+                }
+                cv.clear();
+                cv.put(MediaStore.Downloads.IS_PENDING, 0);
+                getContentResolver().update(uri, cv, null, null);
+                return "✅ Tersimpan di Downloads/" + name;
+            } else {
+                File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (dir == null) dir = getFilesDir();
+                if (!dir.exists() && !dir.mkdirs()) {
+                    return "❌ Gagal membuat folder penyimpanan";
+                }
+                File file = new File(dir, name);
+                try (FileOutputStream fos = new FileOutputStream(file)) {
+                    fos.write(bytesOf(content));
+                }
+                return "✅ Tersimpan di " + file.getAbsolutePath();
+            }
+        } catch (Exception e) {
+            return "❌ Gagal menyimpan: " + e.getMessage();
+        }
+    }
+}

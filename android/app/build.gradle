@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Folder web (index.html, manifest.json, sw.js, icons) berada satu tingkat di atas folder android/
+def webRoot = rootProject.projectDir.parentFile
+def wwwAssetsDir = layout.projectDirectory.dir("src/main/assets/www")
+
+tasks.register("syncWebAssets", Copy) {
+    description = "Menyalin file PWA ke assets/www sebelum build APK"
+    from(webRoot) {
+        include "index.html", "manifest.json", "sw.js"
+    }
+    from(new File(webRoot, "icons")) {
+        into "icons"
+    }
+    into wwwAssetsDir
+}
+
+tasks.named("preBuild") {
+    dependsOn("syncWebAssets")
+}
+
+android {
+    namespace 'com.kaahennaa.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kaahennaa.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}
