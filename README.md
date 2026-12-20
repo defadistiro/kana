@@ -1,6 +1,6 @@
 # KaaHennaa — Aplikasi Booking Henna Wedding (PWA + Android)
 
-Versi rilis **1.4.1**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
+Versi rilis **1.4.2**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
 
 ---
 

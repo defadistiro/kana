@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
-  "notes": "Tombol Bersihkan Data Ganda (vendor/henna/kuku/kategori) di menu Cloud Storage.",
+  "version": "1.4.2",
+  "notes": "Data ganda otomatis dinormalisasi: vendor 88 → 49, henna 80 → 46, kategori 28 → 22.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }

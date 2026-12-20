@@ -2917,6 +2917,39 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
           .replace(/&/g, '\\x26').replace(/\r/g, '\\r').replace(/\n/g, '\\n');
       }
 
+      // ── Normalisasi data master: buang duplikat hasil sinkron lama ──
+      // (item tanpa id yang sama dengan item ber-id tidak ditampilkan dua kali)
+      function _khNormNama(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+      function _khDedupeMaster(arr, keyFn) {
+        if (!Array.isArray(arr)) return arr;
+        var menang = {};
+        arr.forEach(function (x) {
+          if (!x || x._deleted) return;
+          var k = keyFn(x);
+          if (!k) return;
+          var cur = menang[k];
+          if (!cur) { menang[k] = x; return; }
+          var skorCur = (cur.id ? 2 : 0) + (cur.updatedAt ? 1 : 0);
+          var skorNew = (x.id ? 2 : 0) + (x.updatedAt ? 1 : 0);
+          if (skorNew > skorCur) { menang[k] = x; return; }
+          if (skorNew === skorCur) {
+            var t1 = cur.updatedAt ? new Date(cur.updatedAt).getTime() : 0;
+            var t2 = x.updatedAt ? new Date(x.updatedAt).getTime() : 0;
+            if (t2 >= t1) menang[k] = x;
+          }
+        });
+        return arr.filter(function (x) {
+          if (!x || x._deleted) return true;
+          var k = keyFn(x);
+          if (!k) return true;
+          return menang[k] === x;
+        });
+      }
+      function _khDedupeVendor(arr) { return _khDedupeMaster(arr, function (x) { return _khNormNama(x.nama) ? 'v:' + _khNormNama(x.nama) : ''; }); }
+      function _khDedupeHenna(arr) { return _khDedupeMaster(arr, function (x) { return _khNormNama(x.jenis) ? 'h:' + _khNormNama(x.jenis) + '|' + (x.harga || 0) : ''; }); }
+      function _khDedupeKuku(arr) { return _khDedupeMaster(arr, function (x) { return _khNormNama(x.jenis) ? 'k:' + _khNormNama(x.jenis) + '|' + (x.harga || 0) : ''; }); }
+      function _khDedupeKategori(arr) { return _khDedupeMaster(arr, function (x) { return _khNormNama(x.nama) ? 'c:' + _khNormNama(x.nama) : ''; }); }
+
       // ---- Pengaturan: pembaca utama (harus top-level agar tersedia di semua skrip) ----
       function pgGetSettings() {
         try { return JSON.parse(localStorage.getItem('kaahennaa_pengaturan') || 'null') || {}; }
@@ -2924,8 +2957,8 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
       }
 
       // ========== INITIALIZATION ==========
-      let masterHenna = JSON.parse(localStorage.getItem("masterHenna")) || [];
-      let masterVendor = JSON.parse(localStorage.getItem("masterVendor")) || [];
+      let masterHenna = _khDedupeHenna(JSON.parse(localStorage.getItem("masterHenna")) || []);
+      let masterVendor = _khDedupeVendor(JSON.parse(localStorage.getItem("masterVendor")) || []);
       let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
       let riwayatPembayaran = JSON.parse(localStorage.getItem("riwayatPembayaran")) || [];
       let currentCalendarDate = new Date();
@@ -7834,7 +7867,7 @@ function kirimPesanKeVendorTerpisah(namaVendor, tanggalBooking) {
       }
 
       // ===== MODULE PENGELUARAN =====
-      let masterKategoriPengeluaran = JSON.parse(localStorage.getItem("masterKategoriPengeluaran")) || [];
+      let masterKategoriPengeluaran = _khDedupeKategori(JSON.parse(localStorage.getItem("masterKategoriPengeluaran")) || []);
       let pengeluaran = JSON.parse(localStorage.getItem("pengeluaran")) || [];
 
       // ── Kategori Pengeluaran ──
@@ -7953,7 +7986,7 @@ function kirimPesanKeVendorTerpisah(namaVendor, tanggalBooking) {
       // ══════════════════════════════════════════════════════
       // MASTER KUKU — data, CRUD, render
       // ══════════════════════════════════════════════════════
-      let masterKuku = JSON.parse(localStorage.getItem('masterKuku')) || [];
+      let masterKuku = _khDedupeKuku(JSON.parse(localStorage.getItem('masterKuku')) || []);
 
       function loadMasterKuku() {
         masterKuku = JSON.parse(localStorage.getItem('masterKuku')) || [];
@@ -13019,7 +13052,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.1</span></div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.2</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -13716,6 +13749,12 @@ function json(obj) {
     try{ const v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; }
   }
   function csDbSet(k,v){
+    try {
+      if (k === 'masterVendor') v = _khDedupeVendor(v);
+      else if (k === 'masterHenna') v = _khDedupeHenna(v);
+      else if (k === 'masterKuku') v = _khDedupeKuku(v);
+      else if (k === 'masterKategoriPengeluaran') v = _khDedupeKategori(v);
+    } catch (e) {}
     localStorage.setItem(k, JSON.stringify(v));
     // Sync variabel global KaaHennaa setelah pull — semua 7 key utama
     if(k==='masterHenna')  { try{ masterHenna  = v||[]; loadMasterHenna(); loadMasterHennaSubtab(); updateDashboard(); }catch(e){} }
@@ -14096,7 +14135,6 @@ function json(obj) {
   }
 
   // ---- Bersihkan data ganda (vendor/henna/kuku/kategori) ----
-  function _csNormNama(s){ return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim(); }
   function _csDaftarGanda(){
     var out=[];
     function cek(arr, keyFn, label){
@@ -14108,10 +14146,10 @@ function json(obj) {
       Object.keys(map).forEach(function(k){ if(map[k]>1){ dup+=map[k]-1; grup++; } });
       if(dup) out.push({ label:label, aktif:aktif.length, dup:dup, grup:grup, arr:arr, keyFn:keyFn });
     }
-    cek(masterVendor, function(x){ return 'nama:'+_csNormNama(x.nama); }, 'Vendor');
-    cek(masterHenna, function(x){ return 'nama:'+_csNormNama(x.jenis); }, 'Henna');
-    cek(masterKuku, function(x){ return 'nama:'+_csNormNama(x.jenis); }, 'Kuku');
-    cek(masterKategoriPengeluaran, function(x){ return 'nama:'+_csNormNama(x.nama); }, 'Kategori Pengeluaran');
+    cek(masterVendor, function(x){ return _khNormNama(x.nama) ? 'v:'+_khNormNama(x.nama) : ''; }, 'Vendor');
+    cek(masterHenna, function(x){ return _khNormNama(x.jenis) ? 'h:'+_khNormNama(x.jenis)+'|'+(x.harga||0) : ''; }, 'Henna');
+    cek(masterKuku, function(x){ return _khNormNama(x.jenis) ? 'k:'+_khNormNama(x.jenis)+'|'+(x.harga||0) : ''; }, 'Kuku');
+    cek(masterKategoriPengeluaran, function(x){ return _khNormNama(x.nama) ? 'c:'+_khNormNama(x.nama) : ''; }, 'Kategori Pengeluaran');
     return out;
   }
   function csBersihkanDuplikat(){
@@ -15755,7 +15793,7 @@ function cetakRekapPayment() {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.4.1';
+  var APP_VERSION = '1.4.2';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 
