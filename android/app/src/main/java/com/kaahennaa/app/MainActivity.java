@@ -4,13 +4,20 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.os.Message;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -66,6 +73,8 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private FrameLayout contentRoot;
+    private WebView printView;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -85,6 +94,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(bg);
         root.addView(webView);
         setContentView(root);
+        contentRoot = root;
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -249,6 +259,74 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Cetak HTML lewat dialog cetak Android ("Save as PDF" tersedia).
+     * WebView tersembunyi dipasang agar tata letak halaman terhitung benar.
+     */
+    private void printHtml(String name, String html) {
+        if (contentRoot == null || html == null || html.isEmpty()) return;
+        if (printView != null) {
+            try { contentRoot.removeView(printView); printView.destroy(); } catch (Exception ignored) {}
+            printView = null;
+        }
+        final WebView pv = new WebView(this);
+        printView = pv;
+        WebSettings ps = pv.getSettings();
+        ps.setJavaScriptEnabled(false);
+        ps.setAllowFileAccess(false);
+        int width = getResources().getDisplayMetrics().widthPixels;
+        pv.setLayoutParams(new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT));
+        pv.setAlpha(0f);
+        contentRoot.addView(pv);
+        pv.setWebViewClient(new WebViewClient() {
+            private boolean printed = false;
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (printed) return;
+                printed = true;
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    final PrintDocumentAdapter inner = view.createPrintDocumentAdapter(name);
+                    PrintDocumentAdapter wrapper = new PrintDocumentAdapter() {
+                        @Override
+                        public void onStart() {
+                            try { inner.onStart(); } catch (Exception ignored) {}
+                        }
+
+                        @Override
+                        public void onLayout(PrintAttributes oldAttributes, PrintAttributes newAttributes,
+                                             CancellationSignal cancellationSignal,
+                                             LayoutResultCallback callback, Bundle extras) {
+                            inner.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);
+                        }
+
+                        @Override
+                        public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
+                                            CancellationSignal cancellationSignal,
+                                            WriteResultCallback callback) {
+                            inner.onWrite(pages, destination, cancellationSignal, callback);
+                        }
+
+                        @Override
+                        public void onFinish() {
+                            try { inner.onFinish(); } catch (Exception ignored) {}
+                            contentRoot.postDelayed(() -> {
+                                try { contentRoot.removeView(pv); pv.destroy(); } catch (Exception ignored) {}
+                                if (printView == pv) printView = null;
+                            }, 500);
+                        }
+                    };
+                    pm.print(name, wrapper, null);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                            "❌ Gagal mencetak: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_FILE_CHOOSER) {
@@ -342,6 +420,13 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
                         "❌ Gagal menerapkan pembaruan: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
+        }
+
+        @JavascriptInterface
+        public void cetakPdf(String filename, String html) {
+            final String name = safeName(filename);
+            final String content = html == null ? "" : html;
+            runOnUiThread(() -> printHtml(name, content));
         }
 
         @JavascriptInterface
