@@ -94,7 +94,8 @@ function mergePayload(oldData, newData) {
     masterKuku:                'id',
     stokData:                  'id',
     pengeluaran:               'id',
-    masterKategoriPengeluaran: 'id'
+    masterKategoriPengeluaran: 'id',
+    riwayatPembayaran:         'id'
   };
 
   Object.keys(idFields).forEach(function(key) {
