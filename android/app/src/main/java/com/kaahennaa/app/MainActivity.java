@@ -1,11 +1,17 @@
 package com.kaahennaa.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -33,6 +39,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 import androidx.webkit.ServiceWorkerClientCompat;
 import androidx.webkit.ServiceWorkerControllerCompat;
@@ -71,6 +79,8 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
     private static final String PREFS = "kh_prefs";
     private static final String KEY_SW_CLEARED = "sw_cleared_v";
+    private static final String CHANNEL_ID = "kaahennaa_reminder";
+    private static final int REQ_NOTIF_PERM = 1002;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -96,6 +106,9 @@ public class MainActivity extends Activity {
         root.addView(webView);
         setContentView(root);
         contentRoot = root;
+
+        buatChannelNotif();
+        mintaIzinNotif();
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -328,6 +341,95 @@ public class MainActivity extends Activity {
         pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
     }
 
+    // ============================================================
+    // NOTIFIKASI & PENGINGAT
+    // ============================================================
+    private void buatChannelNotif() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID, "Pengingat KaaHennaa", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("Pengingat jadwal pemasangan henna dan booking");
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) nm.createNotificationChannel(ch);
+        }
+    }
+
+    private void mintaIzinNotif() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERM);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** Tampilkan notifikasi (dipakai juga oleh NotifReceiver saat alarm berbunyi). */
+    public static void tampilkanNotif(Context ctx, int id, String title, String body) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_ID, "Pengingat KaaHennaa", NotificationManager.IMPORTANCE_HIGH);
+                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.createNotificationChannel(ch);
+            }
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            Intent buka = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+            PendingIntent pi = PendingIntent.getActivity(ctx, id, buka,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            String isi = body == null ? "" : body;
+            NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.ic_popup_reminder)
+                    .setContentTitle(title == null ? "KaaHennaa" : title)
+                    .setContentText(isi)
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(isi))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            NotificationManagerCompat.from(ctx).notify(id, b.build());
+        } catch (Exception ignored) {}
+    }
+
+    private static int notifIdOf(String id) {
+        return Math.abs(String.valueOf(id).hashCode()) % 1000000;
+    }
+
+    private void jadwalkanAlarm(String id, String title, String body, long waktu) {
+        try {
+            int notifId = notifIdOf(id);
+            Intent i = new Intent(this, NotifReceiver.class);
+            i.putExtra("id", notifId);
+            i.putExtra("title", title);
+            i.putExtra("body", body);
+            PendingIntent pi = PendingIntent.getBroadcast(this, notifId, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, waktu, pi);
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, waktu, pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, waktu, pi);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void batalkanAlarm(String id) {
+        try {
+            int notifId = notifIdOf(id);
+            Intent i = new Intent(this, NotifReceiver.class);
+            PendingIntent pi = PendingIntent.getBroadcast(this, notifId, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am != null) am.cancel(pi);
+            pi.cancel();
+            NotificationManagerCompat.from(this).cancel(notifId);
+        } catch (Exception ignored) {}
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_FILE_CHOOSER) {
@@ -428,6 +530,24 @@ public class MainActivity extends Activity {
             final String name = safeName(filename);
             final String content = html == null ? "" : html;
             runOnUiThread(() -> printHtml(name, content));
+        }
+
+        @JavascriptInterface
+        public void notifikasi(String title, String body) {
+            final int id = (int) (System.currentTimeMillis() % 100000);
+            runOnUiThread(() -> tampilkanNotif(MainActivity.this, id, title, body));
+        }
+
+        @JavascriptInterface
+        public void jadwalkanNotif(String id, String title, String body, long waktuMillis) {
+            final String key = id == null ? "" : id;
+            runOnUiThread(() -> jadwalkanAlarm(key, title, body, waktuMillis));
+        }
+
+        @JavascriptInterface
+        public void batalkanNotif(String id) {
+            final String key = id == null ? "" : id;
+            runOnUiThread(() -> batalkanAlarm(key));
         }
 
         @JavascriptInterface
