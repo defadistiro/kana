@@ -2924,22 +2924,20 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
         if (!Array.isArray(arr)) return arr;
         var menang = {};
         arr.forEach(function (x) {
-          if (!x || x._deleted) return;
+          if (!x) return;
           var k = keyFn(x);
           if (!k) return;
           var cur = menang[k];
           if (!cur) { menang[k] = x; return; }
-          var skorCur = (cur.id ? 2 : 0) + (cur.updatedAt ? 1 : 0);
-          var skorNew = (x.id ? 2 : 0) + (x.updatedAt ? 1 : 0);
-          if (skorNew > skorCur) { menang[k] = x; return; }
-          if (skorNew === skorCur) {
-            var t1 = cur.updatedAt ? new Date(cur.updatedAt).getTime() : 0;
-            var t2 = x.updatedAt ? new Date(x.updatedAt).getTime() : 0;
-            if (t2 >= t1) menang[k] = x;
-          }
+          var t1 = cur.updatedAt ? new Date(cur.updatedAt).getTime() : 0;
+          var t2 = x.updatedAt ? new Date(x.updatedAt).getTime() : 0;
+          // item ber-id selalu menang; sesama tanpa id: tombstone/terbaru menang
+          var s1 = (cur.id ? 10 : 0) + (cur.updatedAt ? 1 : 0);
+          var s2 = (x.id ? 10 : 0) + (x.updatedAt ? 1 : 0);
+          if (s2 > s1 || (s2 === s1 && t2 >= t1)) menang[k] = x;
         });
         return arr.filter(function (x) {
-          if (!x || x._deleted) return true;
+          if (!x) return true;
           var k = keyFn(x);
           if (!k) return true;
           return menang[k] === x;
@@ -7814,11 +7812,12 @@ function kirimPesanKeVendorTerpisah(namaVendor, tanggalBooking) {
         const container = document.getElementById("tableMasterHenna2");
         if (!container) return;
         container.innerHTML = "";
-        if (masterHenna.length === 0) {
+        if (masterHenna.filter(h => !h._deleted).length === 0) {
           container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--tx-3);font-size:13px;">Belum ada data jenis henna.</div>';
           return;
         }
         masterHenna.forEach((henna, index) => {
+          if (henna._deleted) return; // skip tombstone
           const row = document.createElement("div");
           row.className = "master-row";
           row.innerHTML = `
@@ -7840,11 +7839,12 @@ function kirimPesanKeVendorTerpisah(namaVendor, tanggalBooking) {
         const container = document.getElementById("tableVendor2");
         if (!container) return;
         container.innerHTML = "";
-        if (masterVendor.length === 0) {
+        if (masterVendor.filter(v => !v._deleted).length === 0) {
           container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--tx-3);font-size:13px;">Belum ada data vendor.</div>';
           return;
         }
         masterVendor.forEach((vendor, index) => {
+          if (vendor._deleted) return; // skip tombstone
           const row = document.createElement("div");
           row.className = "master-row";
           row.style.flexWrap = "wrap";
@@ -13052,7 +13052,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.2</span></div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.3</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -14167,7 +14167,9 @@ function json(obj) {
         if(!prev){ map[k]=it; return; }
         var tp=prev.updatedAt?new Date(prev.updatedAt).getTime():0;
         var ti=it.updatedAt?new Date(it.updatedAt).getTime():0;
-        var win=(ti>=tp)?it:prev;
+        var sp=(prev.id?10:0)+(prev.updatedAt?1:0);
+        var si=(it.id?10:0)+(it.updatedAt?1:0);
+        var win=(si>sp||(si===sp&&ti>=tp))?it:prev;
         var lose=(win===it)?prev:it;
         lose._deleted=true; lose.deletedAt=now; lose.updatedAt=now;
         map[k]=win;
@@ -15793,7 +15795,7 @@ function cetakRekapPayment() {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.4.2';
+  var APP_VERSION = '1.4.3';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 

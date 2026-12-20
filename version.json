@@ -1,5 +1,5 @@
 {
-  "version": "1.4.2",
-  "notes": "Data ganda otomatis dinormalisasi: vendor 88 → 49, henna 80 → 46, kategori 28 → 22.",
+  "version": "1.4.3",
+  "notes": "Perbaikan hapus data: vendor/henna/kuku yang dihapus tidak muncul lagi setelah sinkron, dan sub-tab ikut menyaring data terhapus.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
