@@ -4,20 +4,18 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.os.Environment;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
 import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
-import android.print.PrintManager;
+import android.print.PrintDocumentInfo;
 import android.provider.MediaStore;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -260,15 +258,16 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Cetak HTML lewat dialog cetak Android ("Save as PDF" tersedia).
-     * WebView tersembunyi dipasang agar tata letak halaman terhitung benar.
+     * Render HTML di WebView tersembunyi lalu tulis PDF langsung ke Downloads
+     * (tanpa dialog cetak, tanpa file HTML perantara).
      */
-    private void printHtml(String name, String html) {
+    private void simpanPdf(String name, String html) {
         if (contentRoot == null || html == null || html.isEmpty()) return;
         if (printView != null) {
             try { contentRoot.removeView(printView); printView.destroy(); } catch (Exception ignored) {}
             printView = null;
         }
+        final String pdfName = name.toLowerCase().endsWith(".pdf") ? name : name + ".pdf";
         final WebView pv = new WebView(this);
         printView = pv;
         WebSettings ps = pv.getSettings();
@@ -279,52 +278,111 @@ public class MainActivity extends Activity {
         pv.setAlpha(0f);
         contentRoot.addView(pv);
         pv.setWebViewClient(new WebViewClient() {
-            private boolean printed = false;
+            private boolean started = false;
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (printed) return;
-                printed = true;
+                if (started) return;
+                started = true;
                 try {
-                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-                    final PrintDocumentAdapter inner = view.createPrintDocumentAdapter(name);
-                    PrintDocumentAdapter wrapper = new PrintDocumentAdapter() {
+                    final PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(pdfName);
+                    PrintAttributes attrs = new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600))
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                            .build();
+                    adapter.onStart();
+                    adapter.onLayout(null, attrs, null, new PrintDocumentAdapter.LayoutResultCallback() {
                         @Override
-                        public void onStart() {
-                            try { inner.onStart(); } catch (Exception ignored) {}
+                        public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
+                            try {
+                                final ParcelFileDescriptor pfd = openPdfDestination(pdfName);
+                                if (pfd == null) {
+                                    Toast.makeText(MainActivity.this, "❌ Gagal membuat file PDF", Toast.LENGTH_LONG).show();
+                                    selesaiPdf(pv);
+                                    return;
+                                }
+                                adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES}, pfd, null,
+                                        new PrintDocumentAdapter.WriteResultCallback() {
+                                    @Override
+                                    public void onWriteFinished(PageRange[] pages) {
+                                        try { pfd.close(); } catch (Exception ignored) {}
+                                        finalisasiPdfDestination();
+                                        Toast.makeText(MainActivity.this,
+                                                "✅ PDF tersimpan di Downloads/" + pdfName, Toast.LENGTH_LONG).show();
+                                        selesaiPdf(pv);
+                                        try { adapter.onFinish(); } catch (Exception ignored) {}
+                                    }
+
+                                    @Override
+                                    public void onWriteFailed(CharSequence error) {
+                                        try { pfd.close(); } catch (Exception ignored) {}
+                                        Toast.makeText(MainActivity.this,
+                                                "❌ Gagal membuat PDF: " + error, Toast.LENGTH_LONG).show();
+                                        selesaiPdf(pv);
+                                    }
+                                });
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this,
+                                        "❌ Gagal membuat PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                selesaiPdf(pv);
+                            }
                         }
 
                         @Override
-                        public void onLayout(PrintAttributes oldAttributes, PrintAttributes newAttributes,
-                                             CancellationSignal cancellationSignal,
-                                             LayoutResultCallback callback, Bundle extras) {
-                            inner.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);
+                        public void onLayoutFailed(CharSequence error) {
+                            Toast.makeText(MainActivity.this,
+                                    "❌ Gagal menyiapkan halaman: " + error, Toast.LENGTH_LONG).show();
+                            selesaiPdf(pv);
                         }
-
-                        @Override
-                        public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
-                                            CancellationSignal cancellationSignal,
-                                            WriteResultCallback callback) {
-                            inner.onWrite(pages, destination, cancellationSignal, callback);
-                        }
-
-                        @Override
-                        public void onFinish() {
-                            try { inner.onFinish(); } catch (Exception ignored) {}
-                            contentRoot.postDelayed(() -> {
-                                try { contentRoot.removeView(pv); pv.destroy(); } catch (Exception ignored) {}
-                                if (printView == pv) printView = null;
-                            }, 500);
-                        }
-                    };
-                    pm.print(name, wrapper, null);
+                    }, null);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this,
-                            "❌ Gagal mencetak: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                            "❌ Gagal membuat PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    selesaiPdf(pv);
                 }
             }
         });
         pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    private void selesaiPdf(WebView pv) {
+        if (contentRoot != null) {
+            try { contentRoot.removeView(pv); } catch (Exception ignored) {}
+        }
+        try { pv.destroy(); } catch (Exception ignored) {}
+        if (printView == pv) printView = null;
+    }
+
+    private Uri pendingPdfUri;
+
+    private ParcelFileDescriptor openPdfDestination(String name) throws Exception {
+        pendingPdfUri = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+            cv.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+            cv.put(MediaStore.Downloads.IS_PENDING, 1);
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) return null;
+            pendingPdfUri = uri;
+            return getContentResolver().openFileDescriptor(uri, "w");
+        }
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (dir == null) dir = getFilesDir();
+        if (!dir.exists() && !dir.mkdirs()) return null;
+        File f = new File(dir, name);
+        return ParcelFileDescriptor.open(f,
+                ParcelFileDescriptor.MODE_WRITE_ONLY | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+    }
+
+    private void finalisasiPdfDestination() {
+        if (pendingPdfUri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Downloads.IS_PENDING, 0);
+            try { getContentResolver().update(pendingPdfUri, cv, null, null); } catch (Exception ignored) {}
+        }
+        pendingPdfUri = null;
     }
 
     @Override
@@ -426,7 +484,7 @@ public class MainActivity extends Activity {
         public void cetakPdf(String filename, String html) {
             final String name = safeName(filename);
             final String content = html == null ? "" : html;
-            runOnUiThread(() -> printHtml(name, content));
+            runOnUiThread(() -> simpanPdf(name, content));
         }
 
         @JavascriptInterface
