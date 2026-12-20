@@ -33,6 +33,7 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewFeature;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -48,12 +49,20 @@ import java.nio.charset.StandardCharsets;
  * Bridge JavaScript (window.KaaHennaaApp):
  *   - saveFile(filename, content, mimeType)  -> simpan ke folder Downloads
  *   - shareFile(filename, content, mimeType) -> bagikan via menu Share Android
+ *   - applyUpdate(html)                     -> simpan index.html baru & muat ulang
+ *
+ * Pembaruan konten tanpa install ulang APK:
+ * index.html terbaru disimpan di penyimpanan internal (files/web/index.html)
+ * dan disajikan menggantikan aset bawaan selama file itu ada. Origin tetap
+ * sama sehingga seluruh data localStorage tidak hilang.
  */
 public class MainActivity extends Activity {
 
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+    private static final String PREFS = "kh_prefs";
+    private static final String KEY_SW_CLEARED = "sw_cleared_v";
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -89,9 +98,28 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " KaaHennaaAndroid/1.0");
 
+        final WebViewAssetLoader.AssetsPathHandler assetsHandler =
+                new WebViewAssetLoader.AssetsPathHandler(this);
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .setDomain(APP_HOST)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", new WebViewAssetLoader.PathHandler() {
+                    @Override
+                    public WebResourceResponse handle(@NonNull String path) {
+                        // index.html yang sudah diperbarui (in-app update) menggantikan aset bawaan
+                        if ("www/index.html".equals(path)) {
+                            File upd = new File(getFilesDir(), "web/index.html");
+                            if (upd.isFile()) {
+                                try {
+                                    return new WebResourceResponse("text/html", "utf-8",
+                                            new FileInputStream(upd));
+                                } catch (Exception ignored) {
+                                    // gagal baca → pakai aset bawaan
+                                }
+                            }
+                        }
+                        return assetsHandler.handle(path);
+                    }
+                })
                 .build();
 
         // Service worker juga diarahkan ke asset loader agar cache offline bekerja.
@@ -113,6 +141,27 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new Bridge(), "KaaHennaaApp");
 
         webView.setWebViewClient(new WebViewClient() {
+            private boolean swCleared = false;
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Migrasi sekali per versi APK: bersihkan service worker & cache lama
+                // agar konten terbaru dari penyimpanan internal langsung terpakai.
+                if (swCleared || url == null || !url.contains("www/index.html")) return;
+                int vc = currentVersionCode();
+                int done = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(KEY_SW_CLEARED, 0);
+                if (done >= vc) return;
+                swCleared = true;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(KEY_SW_CLEARED, vc).apply();
+                view.evaluateJavascript(
+                        "(async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();" +
+                        "for(const r of rs){await r.unregister();}}catch(e){}" +
+                        "try{if(window.caches){const ks=await caches.keys();" +
+                        "for(const k of ks){await caches.delete(k);}}}catch(e){}})();", null);
+                view.postDelayed(() -> view.loadUrl(START_URL + "?fresh=" + System.currentTimeMillis()), 1500);
+            }
+
             @Nullable
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -192,6 +241,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private int currentVersionCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_FILE_CHOOSER) {
@@ -249,6 +306,42 @@ public class MainActivity extends Activity {
         public void saveFile(String filename, String content, String mimeType) {
             final String msg = writeToDownloads(filename, content, mimeType);
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }
+
+        /**
+         * Terapkan pembaruan konten (index.html terbaru dari GitHub).
+         * Disimpan di files/web/index.html lalu WebView dimuat ulang.
+         * Origin tetap sama → localStorage (booking, dll.) aman.
+         */
+        @JavascriptInterface
+        public void applyUpdate(String html) {
+            try {
+                if (html == null || html.length() < 1000 || !html.contains("KaaHennaa")) {
+                    throw new IllegalArgumentException("file pembaruan tidak valid");
+                }
+                File dir = new File(getFilesDir(), "web");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    throw new IllegalStateException("folder pembaruan tidak bisa dibuat");
+                }
+                File tmp = new File(dir, "index.html.tmp");
+                try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                    fos.write(html.getBytes(StandardCharsets.UTF_8));
+                }
+                File dst = new File(dir, "index.html");
+                if (dst.exists() && !dst.delete()) {
+                    throw new IllegalStateException("file lama tidak bisa diganti");
+                }
+                if (!tmp.renameTo(dst)) {
+                    throw new IllegalStateException("gagal menyimpan file pembaruan");
+                }
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, "✅ Pembaruan diterapkan", Toast.LENGTH_SHORT).show();
+                    webView.loadUrl(START_URL + "?u=" + System.currentTimeMillis());
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "❌ Gagal menerapkan pembaruan: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
         }
 
         @JavascriptInterface
