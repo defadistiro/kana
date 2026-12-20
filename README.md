@@ -1,6 +1,6 @@
 # KaaHennaa — Aplikasi Booking Henna Wedding (PWA + Android)
 
-Versi rilis **1.4.0**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
+Versi rilis **1.4.1**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
 
 ---
 
@@ -129,6 +129,7 @@ IPA native membutuhkan macOS + Xcode (tidak tersedia di Windows). Untuk iOS guna
 
 **Fitur baru**
 - **Cek Payment** (sub-menu di tab Daftar Booking): daftar booking DP yang belum lunas, ringkasan terbayar/sisa, catat cicilan & pelunasan dengan tanggal, ubah tanggal pembayaran, batalkan pembayaran yang salah, kirim tagihan via WhatsApp, kwitansi PDF per booking, dan rekap pembayaran PDF. Riwayat disimpan di `riwayatPembayaran` dan ikut sinkron cloud (`all.json`).
+- **Bersihkan Data Ganda** (Cloud Storage): menggabungkan vendor/henna/kuku/kategori yang dobel — yang terbaru disimpan, sisanya ditandai terhapus dan ikut sinkron ke cloud.
 
 **Kemasan**
 - PWA: manifest, service worker offline, ikon PNG + maskable, meta iOS/Android/desktop.

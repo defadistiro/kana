@@ -13019,7 +13019,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.0</span></div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.1</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -13364,6 +13364,7 @@ export default {
                   <span style="display:block;text-align:center;padding:10px;background:white;color:#8b6f47;border:2px solid #8b6f47;border-radius:8px;font-size:13px;font-weight:600;box-sizing:border-box;">⬆️ Import</span>
                 </label>
               </div>
+              <button onclick="csBersihkanDuplikat()" class="btn-sm outline" style="width:100%;margin-top:8px;">🧹 Bersihkan Data Ganda</button>
             </div>
 
           </div>
@@ -14092,6 +14093,61 @@ function json(obj) {
       pw.document.write(htmlContent);
       pw.document.close();
     }
+  }
+
+  // ---- Bersihkan data ganda (vendor/henna/kuku/kategori) ----
+  function _csNormNama(s){ return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim(); }
+  function _csDaftarGanda(){
+    var out=[];
+    function cek(arr, keyFn, label){
+      if(!Array.isArray(arr)) return;
+      var aktif=arr.filter(function(x){ return x && !x._deleted; });
+      var map={};
+      aktif.forEach(function(it){ var k=keyFn(it); if(!k) return; map[k]=(map[k]||0)+1; });
+      var dup=0, grup=0;
+      Object.keys(map).forEach(function(k){ if(map[k]>1){ dup+=map[k]-1; grup++; } });
+      if(dup) out.push({ label:label, aktif:aktif.length, dup:dup, grup:grup, arr:arr, keyFn:keyFn });
+    }
+    cek(masterVendor, function(x){ return 'nama:'+_csNormNama(x.nama); }, 'Vendor');
+    cek(masterHenna, function(x){ return 'nama:'+_csNormNama(x.jenis); }, 'Henna');
+    cek(masterKuku, function(x){ return 'nama:'+_csNormNama(x.jenis); }, 'Kuku');
+    cek(masterKategoriPengeluaran, function(x){ return 'nama:'+_csNormNama(x.nama); }, 'Kategori Pengeluaran');
+    return out;
+  }
+  function csBersihkanDuplikat(){
+    var list=_csDaftarGanda();
+    if(!list.length){ csBanner('✅ Tidak ada data ganda.','ok'); return; }
+    var txt=list.map(function(x){ return '• '+x.label+': '+x.aktif+' aktif, '+x.dup+' ganda'; }).join('\n');
+    if(!confirm('Data ganda ditemukan:\n'+txt+'\n\nGabungkan? Yang terbaru disimpan, sisanya ditandai terhapus dan ikut sinkron ke cloud.')) return;
+    var now=new Date().toISOString(), hasil=[];
+    list.forEach(function(x){
+      var map={};
+      x.arr.forEach(function(it){
+        if(!it || it._deleted) return;
+        var k=x.keyFn(it); if(!k) return;
+        var prev=map[k];
+        if(!prev){ map[k]=it; return; }
+        var tp=prev.updatedAt?new Date(prev.updatedAt).getTime():0;
+        var ti=it.updatedAt?new Date(it.updatedAt).getTime():0;
+        var win=(ti>=tp)?it:prev;
+        var lose=(win===it)?prev:it;
+        lose._deleted=true; lose.deletedAt=now; lose.updatedAt=now;
+        map[k]=win;
+      });
+      hasil.push(x.label+': '+x.aktif+' → '+x.arr.filter(function(y){ return y && !y._deleted; }).length);
+    });
+    try{ localStorage.setItem('masterVendor', JSON.stringify(masterVendor)); }catch(e){}
+    try{ localStorage.setItem('masterHenna', JSON.stringify(masterHenna)); }catch(e){}
+    try{ localStorage.setItem('masterKuku', JSON.stringify(masterKuku)); }catch(e){}
+    try{ localStorage.setItem('masterKategoriPengeluaran', JSON.stringify(masterKategoriPengeluaran)); }catch(e){}
+    localStorage.setItem('kaahennaa_local_dirty', Date.now().toString());
+    if (typeof _csLastDataHash !== 'undefined') _csLastDataHash='';
+    try{ loadMasterVendor(); }catch(e){}
+    try{ loadMasterHenna(); }catch(e){}
+    try{ loadMasterKuku(); }catch(e){}
+    try{ loadKategoriPengeluaran(); }catch(e){}
+    try{ updateDashboard(); }catch(e){}
+    csBanner('✅ Dibersihkan: '+hasil.join(' · ')+'\nData akan otomatis dikirim ke cloud.','ok');
   }
 
   // ---- export / import JSON lokal ----
@@ -15699,7 +15755,7 @@ function cetakRekapPayment() {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.4.0';
+  var APP_VERSION = '1.4.1';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
-  "notes": "Cetak PDF sekarang langsung menyimpan file PDF ke Downloads (tanpa HTML perantara dan tanpa dialog cetak).",
+  "version": "1.4.1",
+  "notes": "Tombol Bersihkan Data Ganda (vendor/henna/kuku/kategori) di menu Cloud Storage.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
