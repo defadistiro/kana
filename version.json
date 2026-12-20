@@ -1,5 +1,5 @@
 {
-  "version": "1.4.3",
-  "notes": "Perbaikan hapus data: vendor/henna/kuku yang dihapus tidak muncul lagi setelah sinkron, dan sub-tab ikut menyaring data terhapus.",
+  "version": "1.5.0",
+  "notes": "Notifikasi pengingat: pemasangan henna H-1 dan hari-H otomatis dijadwalkan, muncul walau aplikasi ditutup (APK).",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
