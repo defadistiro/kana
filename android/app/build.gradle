@@ -29,12 +29,23 @@ android {
         applicationId "com.kaahennaa.app"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 4
+        versionName "1.4.3"
+    }
+
+    signingConfigs {
+        release {
+            // Kunci penandatangan tetap agar APK baru bisa menimpa versi lama
+            storeFile file("../keystore/kaahennaa-release.jks")
+            storePassword "KaaHennaa2026!"
+            keyAlias "kaahennaa"
+            keyPassword "KaaHennaa2026!"
+        }
     }
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
