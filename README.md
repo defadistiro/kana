@@ -83,7 +83,7 @@ Kode ada di `app/gas/Code.gs` (kode yang sama juga disematkan di panduan dalam a
 Project Android ada di `app/android/` — WebView wrapper native (Java) yang memuat `index.html`, `manifest.json`, `sw.js`, dan `icons/` langsung dari dalam APK. Bridge JavaScript `window.KaaHennaaApp` menyediakan:
 - `saveFile(filename, content, mimeType)` → menyimpan invoice/backup/laporan ke folder **Downloads**.
 - `shareFile(filename, content, mimeType)` → membagikan file lewat menu **Share** Android (WhatsApp, email, dll).
-- `cetakPdf(filename, html)` → membuat **file PDF langsung** ke folder **Downloads** (tanpa dialog cetak) untuk invoice/kwitansi/laporan.
+- `cetakPdf(filename, html)` → membuka **dialog cetak Android** (pilih *Save as PDF*) untuk invoice/kwitansi/laporan.
 
 ### Cara A — GitHub Actions (disarankan, tanpa install apa pun)
 

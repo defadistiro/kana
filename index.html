@@ -14080,7 +14080,7 @@ function json(obj) {
   function _khPrintOrDownload(htmlContent, filename){
     if(window.KaaHennaaApp && typeof window.KaaHennaaApp.cetakPdf === 'function'){
       window.KaaHennaaApp.cetakPdf(filename, htmlContent);
-      showToast('📄 Membuat PDF...');
+      showToast('🖨️ Pilih "Save as PDF" di dialog cetak');
       return;
     }
     if(_isAndroidWebView() || (window.KaaHennaaApp && typeof window.KaaHennaaApp.saveFile === 'function')){
