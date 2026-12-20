@@ -1,6 +1,6 @@
 # KaaHennaa — Aplikasi Booking Henna Wedding (PWA + Android)
 
-Versi rilis **1.1.0**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
+Versi rilis **1.2.0**. Semua fitur asli `index.html` dipertahankan, ditambah perbaikan bug, keamanan, dan kemasan aplikasi yang bisa di-install di Android, iOS, dan desktop. Backend tetap **Google Apps Script (gratis)**.
 
 ---
 
@@ -41,7 +41,7 @@ File asli di folder induk (`index.html`, `gas.txt`, dll.) **tidak diubah**.
 - Aplikasi mengecek `version.json` (dari repo GitHub) setiap kali dibuka dan tiap 15 menit.
 - Jika ada versi lebih baru, muncul banner **"?? Pembaruan tersedia"**:
   - **PWA/browser** ? tombol **Muat ulang**: service worker mengambil `index.html` terbaru, aplikasi langsung ter-update.
-  - **APK** ? tombol **Unduh APK**: membuka halaman unduhan APK (build ulang dari GitHub Actions).
+  - **APK** ? tombol **Perbarui**: mengunduh `index.html` terbaru dari GitHub, menyimpannya di dalam aplikasi, lalu memuat ulang seluruh tampilan otomatis (tanpa install ulang, data tetap aman). Bridge `KaaHennaaApp.applyUpdate()` menyimpan file di penyimpanan internal dan menyajikannya menggantikan aset bawaan.
 - Saat merilis versi baru: naikkan `version` di `version.json` **dan** `APP_VERSION` di `index.html`, lalu upload keduanya ke repo.
 
 ### c. Install

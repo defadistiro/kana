@@ -13019,7 +13019,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.1.0</span></div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.2.0</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -15121,7 +15121,8 @@ function json(obj) {
 
   <script>
   // Registrasi Service Worker (PWA: offline + installable)
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Di APK tidak perlu: seluruh aset sudah lokal dan update konten lewat bridge.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !_isAndroidWebView()) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('sw.js').catch(function(e) {
         console.warn('[PWA] Service worker gagal didaftarkan:', e);
@@ -15693,7 +15694,7 @@ function cetakRekapPayment() {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 
@@ -15745,15 +15746,31 @@ function cetakRekapPayment() {
     }
     document.getElementById('kh-update-ver').textContent = 'v' + j.version;
     document.getElementById('kh-update-notes').textContent = j.notes || '';
-    document.getElementById('kh-update-btn').textContent = _khIsApk() ? 'Unduh APK' : 'Muat ulang';
+    document.getElementById('kh-update-btn').textContent = _khIsApk() ? 'Perbarui' : 'Muat ulang';
     el.style.display = 'flex';
   }
 
   function khApplyUpdate() {
     var j = _khUpdateInfo || {};
     if (_khIsApk()) {
-      // Konten APK dibundel di dalam aplikasi → buka halaman unduhan APK baru
-      window.open(j.apk || 'https://github.com/defadistiro/kana/actions', '_blank');
+      var bridge = window.KaaHennaaApp;
+      // APK lama tanpa bridge applyUpdate → buka halaman unduhan APK
+      if (!bridge || typeof bridge.applyUpdate !== 'function') {
+        window.open(j.apk || 'https://github.com/defadistiro/kana/actions', '_blank');
+        return;
+      }
+      var btn = document.getElementById('kh-update-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengunduh...'; }
+      fetch('https://raw.githubusercontent.com/defadistiro/kana/main/index.html?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function(html){
+          if (html.indexOf('KaaHennaa') === -1) throw new Error('file tidak valid');
+          bridge.applyUpdate(html); // Java menyimpan file lalu memuat ulang tampilan
+        })
+        .catch(function(err){
+          if (btn) { btn.disabled = false; btn.textContent = 'Coba lagi'; }
+          if (typeof showToast === 'function') showToast('❌ Gagal mengunduh pembaruan: ' + err.message, 'error');
+        });
       return;
     }
     // PWA / browser: minta service worker cek versi baru lalu muat ulang
