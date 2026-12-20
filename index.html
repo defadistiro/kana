@@ -1612,6 +1612,45 @@ body.dark .lap-yr-btn{background:var(--surface-3)}
   transition:color .2s,border-color .2s;
 }
 .master-subtab-btn:active{opacity:.7}
+
+/* ── CEK PAYMENT / SUB-TAB DAFTAR BOOKING ── */
+.dsub-bar{display:flex;border-bottom:2px solid var(--bdr);background:var(--surface);position:sticky;top:0;z-index:10;margin:-14px -12px 12px;padding:0 6px}
+.dsub-btn{flex:1;min-width:0;padding:11px 4px 9px;border:none;background:none;cursor:pointer;color:var(--tx-3);font-size:11px;font-weight:700;font-family:'Inter',sans-serif;letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;border-bottom:2.5px solid transparent;transition:color .2s,border-color .2s}
+.dsub-btn:active{opacity:.7}
+.dsub-btn.active{color:var(--brand);border-bottom-color:var(--brand)}
+.dsub-pane{display:none}
+.dsub-pane.active{display:block}
+.pay-view-btn{flex:1;padding:8px 6px;border:1.5px solid var(--bdr);background:var(--surface);color:var(--tx-3);border-radius:var(--r-m);font-size:12px;font-weight:600;cursor:pointer}
+.pay-view-btn.active{border-color:var(--brand);color:var(--brand);background:var(--brand-bg)}
+.pay-sum{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pay-sum-box{flex:1;min-width:92px;border:1px solid var(--bdr);border-radius:var(--r-m);padding:8px 10px;background:var(--surface)}
+.pay-sum-lbl{font-size:10px;font-weight:700;color:var(--tx-3);text-transform:uppercase;letter-spacing:.3px}
+.pay-sum-val{font-size:14px;font-weight:700;margin-top:2px}
+.pay-card{background:var(--surface);border:1px solid var(--bdr);border-radius:var(--r-l);margin-bottom:10px;overflow:hidden;box-shadow:var(--sh1)}
+body.dark .pay-card{background:var(--surface-2)}
+.pay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px 8px}
+.pay-name{font-weight:700;font-size:14px;color:var(--tx)}
+.pay-meta{font-size:11px;color:var(--tx-3);margin-top:2px;line-height:1.5}
+.pay-chip{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pay-chip.dp{background:var(--amber-bg,#fff4d6);color:var(--amber,#b7791f)}
+.pay-chip.lunas{background:var(--green-bg);color:var(--green)}
+.pay-amt{display:flex;gap:6px;padding:0 14px 10px}
+.pay-amt div{flex:1;font-size:11px;color:var(--tx-3)}
+.pay-amt strong{display:block;font-size:13px;color:var(--tx)}
+.pay-actions{display:flex;gap:6px;padding:0 14px 12px;flex-wrap:wrap}
+.pay-actions button{flex:1;min-width:92px;padding:8px 6px;border-radius:var(--r-m);border:1.5px solid var(--bdr);background:var(--surface);font-size:12px;font-weight:600;cursor:pointer;color:var(--tx)}
+.pay-actions .pay-ok{background:var(--green);border-color:var(--green);color:#fff}
+.pay-actions .pay-wa{background:#25D366;border-color:#25D366;color:#fff}
+.pay-hist-toggle{display:block;width:100%;border:none;border-top:1px solid var(--bdr);background:none;padding:9px 14px;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;text-align:left}
+.pay-hist{padding:4px 14px 12px;border-top:1px dashed var(--bdr)}
+.pay-hist-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.pay-hist-row:last-child{border-bottom:none}
+.pay-hist-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);margin-top:5px;flex:none}
+.pay-hist-dot.lunas{background:var(--green)}
+.pay-hist-main{flex:1;min-width:0}
+.pay-hist-act{display:flex;gap:10px;margin-top:3px}
+.pay-hist-act button{border:none;background:none;padding:0;font-size:11px;color:var(--brand);cursor:pointer;text-decoration:underline}
+.pay-hist-act button.danger{color:var(--red)}
 .master-subtab-btn.active{color:var(--brand);border-bottom-color:var(--brand)}
 .master-subtab-pane{display:none;animation:fadeUp .2s ease}
 .master-subtab-pane.active{display:block}
@@ -2264,6 +2303,13 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
 
         <!-- Tab: Daftar Booking -->
         <div id="daftar" class="tab-pane">
+          <!-- Sub-menu: Daftar Booking | Cek Payment -->
+          <div class="dsub-bar">
+            <button class="dsub-btn active" id="dsub-btn-list" onclick="openDaftarSubtab('list')">✦ Daftar Booking</button>
+            <button class="dsub-btn" id="dsub-btn-payment" onclick="openDaftarSubtab('payment')">💳 Cek Payment</button>
+          </div>
+
+          <div id="daftar-list-pane" class="dsub-pane active">
           <div class="card">
             <div class="card-title">✦ Daftar Booking</div>
 
@@ -2295,6 +2341,93 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
             <div id="daftarResultInfo" style="font-size:11px;color:var(--tx-3);margin-bottom:8px;display:none;"></div>
 
             <div id="listBookingContainer"></div>
+          </div>
+          </div><!-- /daftar-list-pane -->
+
+          <!-- Sub-menu: Cek Payment -->
+          <div id="daftar-payment-pane" class="dsub-pane">
+            <div class="card">
+              <div class="card-title">💳 Cek Payment</div>
+
+              <!-- FILTER (periode tanggal booking) -->
+              <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <select id="filterBulanPayment" class="form-select" style="flex:1;" onchange="filterPayment()">
+                  <option value="all">Semua Bulan</option>
+                  <option value="01">Januari</option><option value="02">Februari</option>
+                  <option value="03">Maret</option><option value="04">April</option>
+                  <option value="05">Mei</option><option value="06">Juni</option>
+                  <option value="07">Juli</option><option value="08">Agustus</option>
+                  <option value="09">September</option><option value="10">Oktober</option>
+                  <option value="11">November</option><option value="12">Desember</option>
+                </select>
+                <select id="filterTahunPayment" class="form-select" style="flex:1;" onchange="filterPayment()">
+                  <option value="all">Semua Tahun</option>
+                </select>
+              </div>
+
+              <!-- SEARCH (teks) -->
+              <div class="search-wrap">
+                <svg style="position:absolute;left:12px;width:16px;height:16px;color:var(--c-text-3);pointer-events:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchPaymentInput" class="search-input"
+                  placeholder="Cari vendor, pengantin, tanggal…"
+                  oninput="searchPayment()" />
+              </div>
+
+              <!-- Tampilan status -->
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <button class="pay-view-btn active" id="payview-dp" onclick="setPaymentStatusView('dp')">⏳ Belum Lunas</button>
+                <button class="pay-view-btn" id="payview-semua" onclick="setPaymentStatusView('semua')">📋 Semua (awal DP)</button>
+              </div>
+
+              <div id="paymentSummary" class="pay-sum"></div>
+              <button class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="cetakRekapPayment()">🖨️ Cetak Rekap PDF</button>
+
+              <div id="listPaymentContainer"></div>
+            </div>
+          </div><!-- /daftar-payment-pane -->
+        </div>
+
+        <!-- Modal: Catat Pembayaran -->
+        <div id="modalBayar" class="modal" onclick="if(event.target===this)tutupModal('modalBayar')">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title">💰 Catat Pembayaran</h3>
+              <button class="modal-close" onclick="tutupModal('modalBayar')">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div id="bayarInfo" style="font-size:12px;line-height:1.7;margin-bottom:12px;"></div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label required">Tanggal Pembayaran</label>
+                <input type="date" id="bayarTanggal" class="form-input"/>
+              </div>
+              <div class="form-group" style="margin-bottom:6px">
+                <label class="form-label required">Jumlah Dibayar (Rp)</label>
+                <input type="text" id="bayarJumlah" class="form-input" inputmode="numeric" oninput="formatRupiahInput(this)"/>
+              </div>
+              <div style="font-size:11px;color:var(--tx-3);margin-bottom:12px;">Kurang dari sisa tagihan = dicatat sebagai cicilan (status tetap DP). Sama dengan sisa = pelunasan.</div>
+              <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Catatan</label>
+                <input type="text" id="bayarCatatan" class="form-input" placeholder="Opsional — contoh: transfer BCA"/>
+              </div>
+              <button class="btn btn-success" style="width:100%" onclick="simpanPembayaran()">💾 Simpan Pembayaran</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: Ubah Tanggal Pembayaran -->
+        <div id="modalUbahTglBayar" class="modal" onclick="if(event.target===this)tutupModal('modalUbahTglBayar')">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title">📅 Ubah Tanggal Pembayaran</h3>
+              <button class="modal-close" onclick="tutupModal('modalUbahTglBayar')">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label required">Tanggal Pembayaran</label>
+                <input type="date" id="ubahTglBayarInput" class="form-input"/>
+              </div>
+              <button class="btn btn-success" style="width:100%" onclick="simpanUbahTanggalBayar()">💾 Simpan</button>
+            </div>
           </div>
         </div>
 
@@ -2794,6 +2927,7 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
       let masterHenna = JSON.parse(localStorage.getItem("masterHenna")) || [];
       let masterVendor = JSON.parse(localStorage.getItem("masterVendor")) || [];
       let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+      let riwayatPembayaran = JSON.parse(localStorage.getItem("riwayatPembayaran")) || [];
       let currentCalendarDate = new Date();
 let calendarEvents = [];
 
@@ -12675,6 +12809,7 @@ ${modalContent
           try { pengeluaran = []; } catch (e) {}
           try { masterKuku = []; } catch (e) {}
           try { stokData = []; } catch (e) {}
+          try { riwayatPembayaran = []; } catch (e) {}
           try { _csLastDataHash = ''; } catch (e) {}
 
           loadMasterHenna();
@@ -12884,7 +13019,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi</div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.1.0</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -13347,7 +13482,8 @@ function mergePayload(oldData, newData) {
     masterKuku:                'id',
     stokData:                  'id',
     pengeluaran:               'id',
-    masterKategoriPengeluaran: 'id'
+    masterKategoriPengeluaran: 'id',
+    riwayatPembayaran:         'id'
   };
 
   Object.keys(idFields).forEach(function(key) {
@@ -13558,7 +13694,8 @@ function json(obj) {
     'masterKuku',              // Data jenis kuku & harga
     'stokData',                // Riwayat stok masuk/keluar
     'pengeluaran',             // Catatan pengeluaran
-    'masterKategoriPengeluaran' // Kategori pengeluaran
+    'masterKategoriPengeluaran', // Kategori pengeluaran
+    'riwayatPembayaran'        // Riwayat pembayaran DP / cicilan / pelunasan
   ];
 
   // Key yang tidak di-sync (internal/cache)
@@ -13582,11 +13719,12 @@ function json(obj) {
     // Sync variabel global KaaHennaa setelah pull — semua 7 key utama
     if(k==='masterHenna')  { try{ masterHenna  = v||[]; loadMasterHenna(); loadMasterHennaSubtab(); updateDashboard(); }catch(e){} }
     if(k==='masterVendor') { try{ masterVendor = v||[]; loadMasterVendor(); loadMasterVendorSubtab(); updateDashboard(); }catch(e){} }
-    if(k==='bookings')     { try{ bookings     = v||[]; loadBookings(); updateDashboard(); refreshCalendar(); }catch(e){} }
+    if(k==='bookings')     { try{ bookings     = v||[]; loadBookings(); updateDashboard(); refreshCalendar(); }catch(e){} try{ renderCekPayment(); }catch(e){} }
     if(k==='masterKuku') { try{ masterKuku = v||[]; loadMasterKuku(); updateDashboard(); }catch(e){} }
     if(k==='stokData')     { try{ stokData = v||[]; }catch(e){} try{ renderRingkasanStok(); renderHistoryStok('all'); renderPembukuanStok(); updateDashboard(); }catch(e){} }
     if(k==='pengeluaran')  { try{ pengeluaran = v||[]; }catch(e){} try{ renderListPengeluaran(); updateDashboard(); }catch(e){} }
     if(k==='masterKategoriPengeluaran') { try{ masterKategoriPengeluaran = v||[]; loadKategoriPengeluaran(); }catch(e){} }
+    if(k==='riwayatPembayaran') { try{ riwayatPembayaran = v||[]; renderCekPayment(); }catch(e){} }
   }
 
   // Checksum konten penuh (FNV-style 2x32-bit) — bukan hanya panjang/sampel
@@ -13964,7 +14102,8 @@ function json(obj) {
         booking: (allData.bookings||[]).length,
         kuku: (allData.masterKuku||[]).length,
         pengeluaran: (allData.pengeluaran||[]).length,
-        kategoriPengeluaran: (allData.masterKategoriPengeluaran||[]).length
+        kategoriPengeluaran: (allData.masterKategoriPengeluaran||[]).length,
+        riwayatPembayaran: (allData.riwayatPembayaran||[]).length
       }
     };
     const jsonStr = JSON.stringify(allData,null,2);
@@ -14623,7 +14762,7 @@ function json(obj) {
         _csCloudHash = cloudHash;
         // MERGE lokal dengan cloud - jangan overwrite langsung
         let updated = false;
-        const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran'];
+        const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran','riwayatPembayaran'];
         mergeKeys.forEach(k => {
           if (!cloudData[k]) return;
           const localArr = csDbGet(k) || [];
@@ -14787,7 +14926,7 @@ function json(obj) {
             } else {
             // Cloud lebih baru (selisih > 5 detik) → MERGE cloud ke lokal (bukan overwrite)
             setUI('#3b82f6', '🔄 Cloud lebih baru, menggabungkan data...', '');
-            const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran'];
+            const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran','riwayatPembayaran'];
             mergeKeys.forEach(k => {
               if (!cloudData[k]) return;
               const localArr  = csDbGet(k) || [];
@@ -14815,7 +14954,7 @@ function json(obj) {
             // Lokal lebih baru atau sama → tapi TETAP merge dulu agar data
             // dari HP lain yang mungkin ada di cloud tidak hilang tertimpa
             setUI('#3b82f6', '🔄 Menggabungkan & menyimpan...', '');
-            const mergeKeys2 = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran'];
+            const mergeKeys2 = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran','riwayatPembayaran'];
             mergeKeys2.forEach(k => {
               if (!cloudData[k]) return;
               const localArr  = csDbGet(k) || [];
@@ -14933,7 +15072,7 @@ function json(obj) {
           const r = await csCallCloud('pull', {key:'all'});
           const data = r.payload || {};
           // MERGE dengan data lokal, bukan overwrite langsung
-          const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran'];
+          const mergeKeys = ['masterHenna','masterVendor','bookings','masterKuku','stokData','pengeluaran','masterKategoriPengeluaran','riwayatPembayaran'];
           mergeKeys.forEach(k => {
             if (!data[k]) return;
             const localArr = csDbGet(k) || [];
@@ -14990,6 +15129,656 @@ function json(obj) {
     });
   }
   </script>
+
+<script>
+/* ============================================================
+   CEK PAYMENT — riwayat pembayaran DP → cicilan → pelunasan
+   Data: koleksi `riwayatPembayaran` (sync ke GAS, merge per id)
+   ============================================================ */
+
+// ── State (search & filter dipisah, masing-masing punya state sendiri) ──
+var paymentSearchQuery   = '';                          // diisi searchPayment()
+var paymentFilterPeriode = { bulan: 'all', tahun: 'all' }; // diisi filterPayment()
+var paymentStatusView    = 'dp';                        // diisi setPaymentStatusView()
+var _paymentExpanded     = {};                          // key booking -> riwayat terbuka
+var _payCtxBayar         = null;                        // konteks modal catat pembayaran
+var _payCtxTgl           = null;                        // konteks modal ubah tanggal
+
+// ── Helper kecil ──
+function _payEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function _payToday() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function _payKey(b) {
+  return b.id ? String(b.id) : ('legacy:' + b.nama + '|' + b.tanggalBooking + '|' + (b.createdAt || ''));
+}
+function _payFindBooking(key) {
+  return bookings.find(function (b) { return !b._deleted && _payKey(b) === key; }) || null;
+}
+function _payJenisLabel(j) {
+  return j === 'dp' ? 'Pembayaran Awal (DP)' : j === 'pelunasan' ? 'Pelunasan' : 'Cicilan';
+}
+function _payTgl(t) { return t ? formatTanggal(t) : '-'; }
+function _paySaveRiwayat() {
+  localStorage.setItem('riwayatPembayaran', JSON.stringify(riwayatPembayaran));
+}
+
+// ── Pembacaan status pembayaran per item / per booking ──
+function _payItemJenis(b, it) { return it.jenisPembayaran || b.jenisPembayaran || ''; }
+function _payItemIsDP(b, it) { return _payItemJenis(b, it) === 'downpayment' || it.awalDP === true; }
+
+// Hanya booking yang pembayaran awalnya DP (minimal satu item) yang dihitung.
+function _payInfo(b) {
+  var items = b.items || [];
+  var dpItems = [];
+  items.forEach(function (it, idx) { if (_payItemIsDP(b, it)) dpItems.push({ it: it, idx: idx }); });
+  if (!dpItems.length) return null;
+
+  var totalHarga = dpItems.reduce(function (s, x) { return s + (+x.it.harga || 0); }, 0);
+  var bookingDP = (b.jenisPembayaran === 'downpayment') ? (+b.jumlahDP || 0) : 0;
+  var paid = 0;
+  var per = dpItems.map(function (x) {
+    var h = +x.it.harga || 0;
+    var p;
+    if (_payItemJenis(b, x.it) === 'full') {
+      p = h;
+    } else {
+      p = +x.it.jumlahDP || 0;
+      if (p <= 0 && bookingDP > 0 && totalHarga > 0) p = Math.round(h * bookingDP / totalHarga); // data lama
+    }
+    p = Math.min(Math.max(p, 0), h);
+    paid += p;
+    return { it: x.it, idx: x.idx, harga: h, paid: p };
+  });
+  return { b: b, key: _payKey(b), per: per, total: totalHarga, paid: paid,
+           sisa: totalHarga - paid, lunas: (totalHarga - paid) <= 0 };
+}
+
+// ── Riwayat ──
+function _payRiwayatOf(key) {
+  return riwayatPembayaran.filter(function (r) { return !r._deleted && r.bookingId === key; })
+    .sort(function (a, z) {
+      return String(a.tanggalBayar || '').localeCompare(String(z.tanggalBayar || '')) ||
+             String(a.createdAt || '').localeCompare(String(z.createdAt || ''));
+    });
+}
+// Timeline = entri tersimpan + (jika belum ada) entri "DP awal" virtual dari data booking.
+function _payTimeline(info) {
+  var real = _payRiwayatOf(info.key);
+  var tl = real.slice();
+  var hasAwal = real.some(function (r) { return r.jenis === 'dp'; });
+  if (!hasAwal) {
+    var sumReal = real.reduce(function (s, r) { return s + (+r.jumlah || 0); }, 0);
+    var awal = Math.max(0, info.paid - sumReal);
+    if (awal > 0) {
+      tl.unshift({ virtual: true, id: 'virt:' + info.key, bookingId: info.key, nama: info.b.nama,
+                   tanggalBayar: info.b.tanggalBooking, jumlah: awal, jenis: 'dp', catatan: '' });
+    }
+  }
+  var sum = tl.reduce(function (s, r) { return s + (+r.jumlah || 0); }, 0);
+  return { list: tl, selisih: info.paid - sum };
+}
+// Simpan entri "DP awal" virtual menjadi data nyata (tanggalnya jadi bisa diubah & stabil)
+function _payMaterializeAwal(info) {
+  var tl = _payTimeline(info).list;
+  var v = tl.filter(function (r) { return r.virtual; })[0];
+  if (!v) return null;
+  var now = new Date().toISOString();
+  var rec = { id: khGenId(), bookingId: info.key, nama: info.b.nama, tanggalBayar: v.tanggalBayar,
+              jumlah: v.jumlah, jenis: 'dp', catatan: '', createdAt: now, updatedAt: now };
+  riwayatPembayaran.push(rec);
+  return rec;
+}
+
+// ── Hitung ulang total di level booking (sama rumusnya dengan edit booking) ──
+function _payRecalcBooking(b) {
+  var subtotal = 0, paid = 0, allFull = true, anyFull = false;
+  (b.items || []).forEach(function (it) {
+    var h = +it.harga || 0, j = _payItemJenis(b, it);
+    subtotal += h;
+    if (j === 'full') { paid += h; anyFull = true; }
+    else if (j === 'downpayment') { paid += Math.min(+it.jumlahDP || 0, h); allFull = false; }
+    else { allFull = false; }
+  });
+  b.subtotal = subtotal;
+  b.jumlahDP = paid;
+  b.sisaPembayaran = subtotal - paid;
+  b.grandTotal = paid > 0 ? paid : (b.jenisPembayaran === 'full' ? subtotal : 0);
+  if (allFull && (b.items || []).length) b.jenisPembayaran = 'full';
+  else if (b.jenisPembayaran === 'full') b.jenisPembayaran = anyFull ? 'campuran' : 'downpayment';
+}
+function _payApplyItemState(it, newPaid) {
+  var h = +it.harga || 0;
+  it.awalDP = true;
+  if (newPaid >= h) {
+    it.jenisPembayaran = 'full'; it.status = 'lunas'; it.jumlahDP = h; it.sisaPembayaran = 0;
+  } else {
+    it.jenisPembayaran = 'downpayment'; it.status = 'dp'; it.jumlahDP = Math.max(newPaid, 0);
+    it.sisaPembayaran = h - it.jumlahDP;
+  }
+}
+
+// ============================================================
+// SUB-MENU: Daftar Booking | Cek Payment
+// ============================================================
+function openDaftarSubtab(which) {
+  var isPay = (which === 'payment');
+  document.getElementById('daftar-list-pane').classList.toggle('active', !isPay);
+  document.getElementById('daftar-payment-pane').classList.toggle('active', isPay);
+  document.getElementById('dsub-btn-list').classList.toggle('active', !isPay);
+  document.getElementById('dsub-btn-payment').classList.toggle('active', isPay);
+  if (isPay) renderCekPayment(); else loadBookings();
+}
+
+// ============================================================
+// SEARCH — hanya teks. Tidak menyentuh filter periode.
+// ============================================================
+function searchPayment() {
+  var el = document.getElementById('searchPaymentInput');
+  paymentSearchQuery = el ? el.value : '';
+  renderCekPayment();
+}
+
+// ============================================================
+// FILTER — hanya periode (bulan/tahun tanggal booking). Tidak menyentuh teks pencarian.
+// ============================================================
+function filterPayment() {
+  var b = document.getElementById('filterBulanPayment');
+  var t = document.getElementById('filterTahunPayment');
+  paymentFilterPeriode = { bulan: b ? b.value : 'all', tahun: t ? t.value : 'all' };
+  renderCekPayment();
+}
+
+// Pilihan tampilan: belum lunas saja / semua yang awalnya DP
+function setPaymentStatusView(v) {
+  paymentStatusView = (v === 'semua') ? 'semua' : 'dp';
+  document.getElementById('payview-dp').classList.toggle('active', paymentStatusView === 'dp');
+  document.getElementById('payview-semua').classList.toggle('active', paymentStatusView === 'semua');
+  renderCekPayment();
+}
+
+function initPaymentYearDropdown() {
+  var sel = document.getElementById('filterTahunPayment');
+  if (!sel) return;
+  var cur = new Date().getFullYear().toString();
+  var years = {}; years[cur] = true;
+  bookings.forEach(function (b) { if (!b._deleted && b.tanggalBooking) years[String(b.tanggalBooking).split('-')[0]] = true; });
+  var list = Object.keys(years).sort().reverse();
+  var existing = Array.prototype.map.call(sel.options, function (o) { return o.value; }).slice(1).join(',');
+  if (existing === list.join(',')) return; // tidak berubah → jangan rebuild
+  var val = sel.value;
+  sel.innerHTML = '<option value="all">Semua Tahun</option>' +
+    list.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+  sel.value = (val && (val === 'all' || years[val])) ? val : 'all';
+}
+
+// ============================================================
+// Ambil baris yang lolos search + filter + tampilan (dipakai render & PDF)
+// ============================================================
+function _payGetRows() {
+  var q = String(paymentSearchQuery || '').trim().toLowerCase();
+  var bln = paymentFilterPeriode.bulan, thn = paymentFilterPeriode.tahun;
+  var rows = [];
+  bookings.forEach(function (b) {
+    if (b._deleted) return;
+    var info = _payInfo(b);
+    if (!info) return;
+    if (paymentStatusView === 'dp' && info.lunas) return;
+    // filter periode
+    var parts = String(b.tanggalBooking || '').split('-');
+    if (thn !== 'all' && parts[0] !== thn) return;
+    if (bln !== 'all' && parts[1] !== bln) return;
+    // search teks
+    if (q) {
+      var hay = [b.nama, b.tanggalBooking, b.tanggalBooking ? formatTanggal(b.tanggalBooking) : '']
+        .concat((b.items || []).map(function (it) { return it.namaPengantin; })).join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return;
+    }
+    rows.push(info);
+  });
+  rows.sort(function (a, z) { return new Date(z.b.tanggalBooking) - new Date(a.b.tanggalBooking); });
+  return rows;
+}
+
+// ============================================================
+// RENDER — hanya menggambar; tidak membaca input sendiri
+// ============================================================
+function renderCekPayment() {
+  var pane = document.getElementById('daftar-payment-pane');
+  var box = document.getElementById('listPaymentContainer');
+  if (!pane || !box || !pane.classList.contains('active')) return;
+  initPaymentYearDropdown();
+
+  var rows = _payGetRows();
+  var sumEl = document.getElementById('paymentSummary');
+  if (sumEl) {
+    var belum = rows.filter(function (r) { return !r.lunas; });
+    var totalSisa = rows.reduce(function (s, r) { return s + r.sisa; }, 0);
+    var totalBayar = rows.reduce(function (s, r) { return s + r.paid; }, 0);
+    sumEl.innerHTML =
+      '<div class="pay-sum-box"><div class="pay-sum-lbl">Belum Lunas</div><div class="pay-sum-val" style="color:var(--amber,#b7791f)">' + belum.length + ' booking</div></div>' +
+      '<div class="pay-sum-box"><div class="pay-sum-lbl">Sudah Masuk</div><div class="pay-sum-val" style="color:var(--green)">' + formatCurrency(totalBayar) + '</div></div>' +
+      '<div class="pay-sum-box"><div class="pay-sum-lbl">Sisa Tagihan</div><div class="pay-sum-val" style="color:var(--red)">' + formatCurrency(totalSisa) + '</div></div>';
+  }
+
+  if (!rows.length) {
+    box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--tx-3);font-size:13px;">' +
+      (paymentStatusView === 'dp' ? 'Tidak ada booking DP yang belum lunas untuk pilihan ini.' : 'Tidak ada data booking DP untuk pilihan ini.') + '</div>';
+    return;
+  }
+
+  box.innerHTML = rows.map(function (info) {
+    var b = info.b, key = info.key;
+    var names = (b.items || []).map(function (it) { return it.namaPengantin; }).filter(Boolean);
+    var open = !!_paymentExpanded[key];
+    var tl = _payTimeline(info);
+    var histHtml = '';
+    if (open) {
+      histHtml = '<div class="pay-hist">' + tl.list.map(function (r) {
+        var lunasDot = r.jenis === 'pelunasan' ? ' lunas' : '';
+        var acts = '<button data-eid="' + _payEsc(r.id) + '" onclick="bukaUbahTanggalBayar(this.dataset.eid)">📅 Ubah tanggal</button>';
+        if (!r.virtual && r.alokasi && r.alokasi.length) {
+          acts += '<button class="danger" data-eid="' + _payEsc(r.id) + '" onclick="batalkanPembayaran(this.dataset.eid)">↩ Batalkan</button>';
+        }
+        return '<div class="pay-hist-row"><div class="pay-hist-dot' + lunasDot + '"></div><div class="pay-hist-main">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;"><strong>' + _payEsc(_payJenisLabel(r.jenis)) + '</strong><strong>' + formatCurrency(r.jumlah) + '</strong></div>' +
+          '<div style="color:var(--tx-3);">' + _payEsc(_payTgl(r.tanggalBayar)) + (r.catatan ? ' · ' + _payEsc(r.catatan) : '') + '</div>' +
+          '<div class="pay-hist-act">' + acts + '</div></div></div>';
+      }).join('') +
+      (Math.abs(tl.selisih) > 0 ? '<div style="font-size:11px;color:var(--red);padding-top:6px;">⚠ Total riwayat berbeda ' + formatCurrency(Math.abs(tl.selisih)) + ' dari data booking (kemungkinan DP diedit di Daftar Booking).</div>' : '') +
+      '</div>';
+    }
+    var chip = info.lunas ? '<span class="pay-chip lunas">✅ Lunas</span>' : '<span class="pay-chip dp">⏳ DP</span>';
+    var tipe = b.tipeBooking === 'vendor' ? '🏪 Vendor' : '👰 Pengantin Langsung';
+    var actions = '';
+    if (!info.lunas) {
+      actions += '<button class="pay-ok" data-bid="' + _payEsc(key) + '" onclick="bukaModalBayar(this.dataset.bid)">✅ Lunas / Bayar</button>';
+      actions += '<button class="pay-wa" data-bid="' + _payEsc(key) + '" onclick="kirimTagihanPayment(this.dataset.bid)">📲 Kirim Tagihan</button>';
+    }
+    actions += '<button data-bid="' + _payEsc(key) + '" onclick="cetakKwitansiPayment(this.dataset.bid)">🖨️ Kwitansi PDF</button>';
+    return '<div class="pay-card">' +
+      '<div class="pay-head"><div style="min-width:0;"><div class="pay-name">' + _payEsc(b.nama) + '</div>' +
+      '<div class="pay-meta">' + tipe + ' · Booking ' + _payEsc(_payTgl(b.tanggalBooking)) + '<br>' +
+      _payEsc(names.join(', ') || '-') + '</div></div>' + chip + '</div>' +
+      '<div class="pay-amt"><div>Total<strong>' + formatCurrency(info.total) + '</strong></div>' +
+      '<div>Terbayar<strong style="color:var(--green)">' + formatCurrency(info.paid) + '</strong></div>' +
+      '<div>Sisa<strong style="color:' + (info.lunas ? 'var(--green)' : 'var(--red)') + '">' + formatCurrency(info.sisa) + '</strong></div></div>' +
+      '<div class="pay-actions">' + actions + '</div>' +
+      '<button class="pay-hist-toggle" data-bid="' + _payEsc(key) + '" onclick="togglePaymentRiwayat(this.dataset.bid)">' +
+      (open ? '▾ Sembunyikan riwayat' : '▸ Lihat riwayat pembayaran') + ' (' + tl.list.length + ')</button>' + histHtml + '</div>';
+  }).join('');
+}
+
+function togglePaymentRiwayat(key) {
+  _paymentExpanded[key] = !_paymentExpanded[key];
+  renderCekPayment();
+}
+
+// ============================================================
+// CATAT PEMBAYARAN (Lunas / cicilan) dengan tanggal pembayaran
+// ============================================================
+function bukaModalBayar(key) {
+  var b = _payFindBooking(key), info = b && _payInfo(b);
+  if (!info) { showToast('❌ Data booking tidak ditemukan', 'error'); return; }
+  if (info.lunas) { showToast('Booking ini sudah lunas', 'info'); return; }
+  _payCtxBayar = { key: key };
+  document.getElementById('bayarInfo').innerHTML =
+    '<strong>' + _payEsc(b.nama) + '</strong><br>Total: ' + formatCurrency(info.total) +
+    ' · Terbayar: ' + formatCurrency(info.paid) + '<br><strong style="color:var(--red)">Sisa tagihan: ' + formatCurrency(info.sisa) + '</strong>';
+  document.getElementById('bayarTanggal').value = _payToday();
+  document.getElementById('bayarJumlah').value = formatRupiah(info.sisa);
+  document.getElementById('bayarCatatan').value = '';
+  document.getElementById('modalBayar').style.display = 'flex';
+}
+
+function simpanPembayaran() {
+  if (!_payCtxBayar) return;
+  var key = _payCtxBayar.key;
+  var b = _payFindBooking(key), info = b && _payInfo(b);
+  if (!info) { showToast('❌ Data booking tidak ditemukan', 'error'); return; }
+  var tgl = document.getElementById('bayarTanggal').value;
+  var jumlah = Math.round(parseRupiahInput(document.getElementById('bayarJumlah')));
+  var catatan = document.getElementById('bayarCatatan').value.trim();
+  if (!tgl) { alert('❌ Tanggal pembayaran wajib diisi.'); return; }
+  if (!(jumlah > 0)) { alert('❌ Jumlah pembayaran harus lebih dari 0.'); return; }
+  if (jumlah > info.sisa) { alert('❌ Jumlah (' + formatCurrency(jumlah) + ') melebihi sisa tagihan (' + formatCurrency(info.sisa) + ').'); return; }
+  var pelunasan = (jumlah === info.sisa);
+  if (!confirm('Catat ' + (pelunasan ? 'PELUNASAN' : 'cicilan') + ' ' + formatCurrency(jumlah) +
+      ' tanggal ' + formatTanggal(tgl) + ' untuk "' + b.nama + '"?' +
+      (pelunasan ? '\n\nBooking akan berstatus LUNAS.' : '\n\nSisa setelah ini: ' + formatCurrency(info.sisa - jumlah))) ) return;
+
+  var now = new Date().toISOString();
+
+  // 1) bekukan "DP awal" (supaya riwayat awal tersimpan dengan tanggalnya)
+  _payMaterializeAwal(info);
+
+  // 2) pastikan tiap item DP punya jumlahDP eksplisit (data lama bisa proporsional)
+  info.per.forEach(function (x) { if (_payItemJenis(b, x.it) !== 'full') x.it.jumlahDP = x.paid; });
+
+  // 3) alokasikan pembayaran ke item DP secara berurutan
+  var left = jumlah, alokasi = [];
+  info.per.forEach(function (x) {
+    if (left <= 0) return;
+    var rem = x.harga - x.paid;
+    if (rem <= 0) return;
+    var take = Math.min(rem, left);
+    left -= take;
+    alokasi.push({ idx: x.idx, jumlah: take });
+    _payApplyItemState(x.it, x.paid + take);
+  });
+  info.per.forEach(function (x) { x.it.awalDP = true; });
+
+  // 4) hitung ulang booking + catat aktivitas
+  _payRecalcBooking(b);
+  b.updatedAt = now;
+  b.isEdited = true;
+  b.activities = (b.activities || []).concat([{
+    action: 'PAYMENT', timestamp: now, user: 'System',
+    details: (pelunasan ? 'Pelunasan ' : 'Cicilan ') + formatCurrency(jumlah) + ' tanggal ' + tgl
+  }]);
+
+  // 5) tambah riwayat
+  riwayatPembayaran.push({
+    id: khGenId(), bookingId: key, nama: b.nama, tanggalBayar: tgl, jumlah: jumlah,
+    jenis: pelunasan ? 'pelunasan' : 'cicilan', catatan: catatan, alokasi: alokasi,
+    createdAt: now, updatedAt: now
+  });
+
+  _paySaveRiwayat();
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+  tutupModal('modalBayar');
+  _payRefreshAll();
+  showToast(pelunasan ? '✅ Pelunasan tercatat!' : '✅ Cicilan tercatat!');
+}
+
+function _payRefreshAll() {
+  renderCekPayment();
+  try { loadBookings(); } catch (e) {}
+  try { updateDashboard(); } catch (e) {}
+  try { refreshCalendar(); } catch (e) {}
+  try { populateLaporanDropdown(); } catch (e) {}
+}
+
+// ============================================================
+// UBAH TANGGAL PEMBAYARAN (termasuk pembayaran pertama / DP awal)
+// ============================================================
+function bukaUbahTanggalBayar(entryId) {
+  var key = null, cur = '';
+  if (String(entryId).indexOf('virt:') === 0) {
+    key = String(entryId).slice(5);
+    var b0 = _payFindBooking(key); cur = b0 ? b0.tanggalBooking : '';
+  } else {
+    var r = riwayatPembayaran.filter(function (x) { return x.id === entryId; })[0];
+    if (!r) return;
+    key = r.bookingId; cur = r.tanggalBayar;
+  }
+  _payCtxTgl = { entryId: entryId, key: key };
+  document.getElementById('ubahTglBayarInput').value = cur || _payToday();
+  document.getElementById('modalUbahTglBayar').style.display = 'flex';
+}
+
+function simpanUbahTanggalBayar() {
+  if (!_payCtxTgl) return;
+  var tgl = document.getElementById('ubahTglBayarInput').value;
+  if (!tgl) { alert('❌ Tanggal wajib diisi.'); return; }
+  var rec;
+  if (String(_payCtxTgl.entryId).indexOf('virt:') === 0) {
+    var b = _payFindBooking(_payCtxTgl.key), info = b && _payInfo(b);
+    if (!info) return;
+    rec = _payMaterializeAwal(info);
+  } else {
+    rec = riwayatPembayaran.filter(function (x) { return x.id === _payCtxTgl.entryId; })[0];
+  }
+  if (!rec) return;
+  rec.tanggalBayar = tgl;
+  rec.updatedAt = new Date().toISOString();
+  _paySaveRiwayat();
+  tutupModal('modalUbahTglBayar');
+  renderCekPayment();
+  showToast('✅ Tanggal pembayaran diperbarui');
+}
+
+// ============================================================
+// BATALKAN PEMBAYARAN (cicilan/pelunasan yang salah catat)
+// ============================================================
+function batalkanPembayaran(entryId) {
+  var r = riwayatPembayaran.filter(function (x) { return x.id === entryId && !x._deleted; })[0];
+  if (!r || !r.alokasi || !r.alokasi.length) return;
+  var b = _payFindBooking(r.bookingId);
+  if (!b) { showToast('❌ Data booking tidak ditemukan', 'error'); return; }
+  if (!confirm('Batalkan ' + _payJenisLabel(r.jenis).toLowerCase() + ' ' + formatCurrency(r.jumlah) + ' tanggal ' + _payTgl(r.tanggalBayar) + '?\n\nSisa tagihan akan bertambah kembali.')) return;
+  var now = new Date().toISOString();
+  r.alokasi.forEach(function (a) {
+    var it = (b.items || [])[a.idx];
+    if (!it) return;
+    var h = +it.harga || 0;
+    var cur = (_payItemJenis(b, it) === 'full') ? h : (+it.jumlahDP || 0);
+    _payApplyItemState(it, Math.max(0, cur - a.jumlah));
+  });
+  _payRecalcBooking(b);
+  b.updatedAt = now;
+  b.isEdited = true;
+  b.activities = (b.activities || []).concat([{ action: 'PAYMENT_CANCEL', timestamp: now, user: 'System',
+    details: 'Batal pembayaran ' + formatCurrency(r.jumlah) + ' tanggal ' + r.tanggalBayar }]);
+  r._deleted = true; r.deletedAt = now; r.updatedAt = now;
+  _paySaveRiwayat();
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+  _payRefreshAll();
+  showToast('↩ Pembayaran dibatalkan', 'info');
+}
+
+// ============================================================
+// KIRIM TAGIHAN VIA WHATSAPP
+// ============================================================
+function kirimTagihanPayment(key) {
+  var b = _payFindBooking(key), info = b && _payInfo(b);
+  if (!info) return;
+  if (info.lunas) { showToast('Booking ini sudah lunas', 'info'); return; }
+  // nomor: vendor → master vendor; pengantin langsung → nomor pengantin
+  var noWa = '';
+  if (b.tipeBooking === 'vendor') {
+    var v = masterVendor.find(function (x) { return x.nama === b.nama && !x._deleted; }) || {};
+    noWa = v.noWa || '';
+  }
+  if (!noWa) {
+    var withWa = (b.items || []).filter(function (it) { return it.noWa; })[0];
+    if (withWa) noWa = withWa.noWa;
+  }
+  var names = (b.items || []).map(function (it) { return it.namaPengantin; }).filter(Boolean);
+  var tl = _payTimeline(info).list;
+  var msg = 'Assalamualaikum ' + b.nama + ' 🙏\n\n' +
+    'Pengingat pembayaran Booking KaaHennaa\n' +
+    '═══════════════════════\n' +
+    '📅 Tanggal booking : ' + _payTgl(b.tanggalBooking) + '\n' +
+    '👰 Pengantin : ' + (names.join(', ') || '-') + '\n\n' +
+    '💰 Total : ' + formatCurrency(info.total) + '\n' +
+    '✅ Sudah dibayar : ' + formatCurrency(info.paid) + '\n' +
+    '⏳ *Sisa tagihan : ' + formatCurrency(info.sisa) + '*\n\n' +
+    '🧾 Riwayat pembayaran:\n' +
+    tl.map(function (r) { return '• ' + _payTgl(r.tanggalBayar) + ' — ' + _payJenisLabel(r.jenis) + ' ' + formatCurrency(r.jumlah); }).join('\n') + '\n\n' +
+    'Mohon konfirmasi pelunasannya. Terima kasih 🙏';
+  var link = getWhatsAppLink(noWa, msg);
+  if (!link) {
+    showToast('Nomor WA tidak ada — pilih kontak di WhatsApp', 'info');
+    link = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+  window.open(link, '_blank');
+}
+
+// ============================================================
+// CETAK PDF — kwitansi per booking & rekap semua yang tampil
+// ============================================================
+function _payPdfCss() {
+  return '<style>*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#2b2b2b;margin:0;padding:24px;font-size:12px}' +
+    'h1{font-size:20px;margin:0;color:#8b6f47}.sub{color:#888;font-size:11px;margin:2px 0 14px}' +
+    'table{width:100%;border-collapse:collapse;margin:10px 0}th{background:#8b6f47;color:#fff;text-align:left;padding:7px 8px;font-size:11px}' +
+    'td{padding:7px 8px;border-bottom:1px solid #e6e0d6;vertical-align:top}.r{text-align:right}.c{text-align:center}' +
+    '.box{border:1px solid #e6e0d6;border-radius:8px;padding:10px 12px;margin:8px 0}.tot td{font-weight:700;border-top:2px solid #8b6f47}' +
+    '.lunas{color:#0d9668;font-weight:700}.dp{color:#b7791f;font-weight:700}.small{font-size:10px;color:#888}' +
+    '@media print{body{padding:10px}}</style>';
+}
+function _payFileName(s) { return String(s).replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'pembayaran'; }
+
+function cetakKwitansiPayment(key) {
+  var b = _payFindBooking(key), info = b && _payInfo(b);
+  if (!info) { showToast('❌ Data booking tidak ditemukan', 'error'); return; }
+  var tl = _payTimeline(info).list;
+  var names = (b.items || []).map(function (it) { return it.namaPengantin; }).filter(Boolean);
+  var rowsHtml = tl.map(function (r, i) {
+    return '<tr><td class="c">' + (i + 1) + '</td><td>' + _payEsc(_payTgl(r.tanggalBayar)) + '</td><td>' + _payEsc(_payJenisLabel(r.jenis)) +
+      (r.catatan ? '<div class="small">' + _payEsc(r.catatan) + '</div>' : '') + '</td><td class="r">' + formatCurrency(r.jumlah) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="c small">Belum ada pembayaran tercatat</td></tr>';
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Kwitansi ' + _payEsc(b.nama) + '</title>' + _payPdfCss() + '</head><body>' +
+    '<h1>KaaHennaa</h1><div class="sub">KWITANSI &amp; RIWAYAT PEMBAYARAN</div>' +
+    '<div class="box"><table style="margin:0"><tr><td style="border:none;width:120px;">Nama</td><td style="border:none;"><strong>' + _payEsc(b.nama) + '</strong></td></tr>' +
+    '<tr><td style="border:none;">Jenis</td><td style="border:none;">' + (b.tipeBooking === 'vendor' ? 'Vendor' : 'Pengantin Langsung') + '</td></tr>' +
+    '<tr><td style="border:none;">Tanggal booking</td><td style="border:none;">' + _payEsc(_payTgl(b.tanggalBooking)) + '</td></tr>' +
+    '<tr><td style="border:none;">Pengantin</td><td style="border:none;">' + _payEsc(names.join(', ') || '-') + '</td></tr>' +
+    '<tr><td style="border:none;">Status</td><td style="border:none;" class="' + (info.lunas ? 'lunas' : 'dp') + '">' + (info.lunas ? 'LUNAS' : 'BELUM LUNAS (DP)') + '</td></tr></table></div>' +
+    '<table><thead><tr><th class="c" style="width:30px">No</th><th>Tanggal Bayar</th><th>Keterangan</th><th class="r">Jumlah</th></tr></thead><tbody>' + rowsHtml + '</tbody>' +
+    '<tfoot><tr class="tot"><td colspan="3" class="r">Total tagihan</td><td class="r">' + formatCurrency(info.total) + '</td></tr>' +
+    '<tr class="tot"><td colspan="3" class="r">Total terbayar</td><td class="r lunas">' + formatCurrency(info.paid) + '</td></tr>' +
+    '<tr class="tot"><td colspan="3" class="r">Sisa tagihan</td><td class="r ' + (info.lunas ? 'lunas' : 'dp') + '">' + formatCurrency(info.sisa) + '</td></tr></tfoot></table>' +
+    '<div class="small" style="margin-top:24px;text-align:center;">Dicetak ' + _payEsc(_payTgl(_payToday())) + ' · KaaHennaa</div>' +
+    '<script>window.onload=function(){window.print();}<\/script></body></html>';
+  _khPrintOrDownload(html, 'kwitansi-' + _payFileName(b.nama) + '-' + (b.tanggalBooking || ''));
+}
+
+function cetakRekapPayment() {
+  var rows = _payGetRows();
+  if (!rows.length) { showToast('Tidak ada data untuk dicetak', 'info'); return; }
+  var bulanNama = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var p = paymentFilterPeriode, ket = [];
+  ket.push(p.bulan === 'all' && p.tahun === 'all' ? 'Semua periode' :
+    'Periode: ' + (p.bulan !== 'all' ? bulanNama[parseInt(p.bulan, 10)] + ' ' : '') + (p.tahun !== 'all' ? p.tahun : ''));
+  if (String(paymentSearchQuery).trim()) ket.push('Pencarian: "' + paymentSearchQuery.trim() + '"');
+  ket.push(paymentStatusView === 'dp' ? 'Tampilan: belum lunas' : 'Tampilan: semua (awal DP)');
+  var tTotal = 0, tPaid = 0, tSisa = 0;
+  var body = rows.map(function (r, i) {
+    tTotal += r.total; tPaid += r.paid; tSisa += r.sisa;
+    var names = (r.b.items || []).map(function (it) { return it.namaPengantin; }).filter(Boolean).join(', ');
+    var tl = _payTimeline(r).list.map(function (x) { return _payTgl(x.tanggalBayar) + ' ' + _payJenisLabel(x.jenis).replace('Pembayaran Awal ', '') + ' ' + formatCurrency(x.jumlah); }).join(' · ');
+    return '<tr><td class="c">' + (i + 1) + '</td><td>' + _payEsc(_payTgl(r.b.tanggalBooking)) + '</td><td><strong>' + _payEsc(r.b.nama) + '</strong>' +
+      '<div class="small">' + _payEsc(names || '-') + '</div><div class="small">' + _payEsc(tl) + '</div></td>' +
+      '<td class="r">' + formatCurrency(r.total) + '</td><td class="r">' + formatCurrency(r.paid) + '</td><td class="r">' + formatCurrency(r.sisa) + '</td>' +
+      '<td class="c ' + (r.lunas ? 'lunas' : 'dp') + '">' + (r.lunas ? 'Lunas' : 'DP') + '</td></tr>';
+  }).join('');
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rekap Pembayaran</title>' + _payPdfCss() + '</head><body>' +
+    '<h1>KaaHennaa</h1><div class="sub">REKAP PEMBAYARAN (BOOKING AWAL DP)<br>' + _payEsc(ket.join(' · ')) + '</div>' +
+    '<table><thead><tr><th class="c" style="width:28px">No</th><th>Tgl Booking</th><th>Nama / Riwayat</th><th class="r">Total</th><th class="r">Terbayar</th><th class="r">Sisa</th><th class="c">Status</th></tr></thead><tbody>' + body + '</tbody>' +
+    '<tfoot><tr class="tot"><td colspan="3" class="r">TOTAL (' + rows.length + ' booking)</td><td class="r">' + formatCurrency(tTotal) + '</td><td class="r">' + formatCurrency(tPaid) + '</td><td class="r">' + formatCurrency(tSisa) + '</td><td></td></tr></tfoot></table>' +
+    '<div class="small" style="margin-top:20px;text-align:center;">Dicetak ' + _payEsc(_payTgl(_payToday())) + ' · KaaHennaa</div>' +
+    '<script>window.onload=function(){window.print();}<\/script></body></html>';
+  _khPrintOrDownload(html, 'rekap-pembayaran-' + _payToday());
+}
+
+// Saat Daftar Booking di-refresh (sync/edit), Cek Payment ikut diperbarui bila sedang tampil
+(function () {
+  var _orig = window.loadBookings;
+  if (typeof _orig === 'function') {
+    window.loadBookings = function () {
+      var r = _orig.apply(this, arguments);
+      try { renderCekPayment(); } catch (e) {}
+      return r;
+    };
+  }
+})();
+</script>
+
+<!-- ═══ PEMBARUAN APLIKASI ═══ -->
+<script>
+  // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
+  var APP_VERSION = '1.1.0';
+  var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
+  var _khUpdateInfo = null;
+
+  function _khVerCmp(a, b) {
+    a = String(a||'').replace(/^v/i,'').split('.').map(function(n){return parseInt(n,10)||0;});
+    b = String(b||'').replace(/^v/i,'').split('.').map(function(n){return parseInt(n,10)||0;});
+    for (var i=0;i<Math.max(a.length,b.length);i++){
+      var x=a[i]||0, y=b[i]||0;
+      if (x!==y) return x-y;
+    }
+    return 0;
+  }
+
+  function _khIsApk(){ try { return _isAndroidWebView(); } catch(e){ return false; } }
+
+  function khCekUpdate() {
+    fetch(KH_UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){
+        if (!j || !j.version) return;
+        if (_khVerCmp(j.version, APP_VERSION) <= 0) return;
+        _khUpdateInfo = j;
+        _khShowUpdateBanner(j);
+      })
+      .catch(function(){ /* offline / belum ada version.json → diam saja */ });
+  }
+
+  function _khShowUpdateBanner(j) {
+    var el = document.getElementById('kh-update-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'kh-update-banner';
+      el.style.cssText = 'position:fixed;left:10px;right:10px;bottom:14px;z-index:99999;' +
+        'background:linear-gradient(135deg,#8b6f47,#6d5636);color:#fff;border-radius:12px;' +
+        'padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;align-items:center;gap:10px;' +
+        'font-size:13px;';
+      el.innerHTML =
+        '<div style="flex:1;min-width:0;line-height:1.4;">' +
+          '<div style="font-weight:700;">🔄 Pembaruan tersedia · <span id="kh-update-ver"></span></div>' +
+          '<div id="kh-update-notes" style="font-size:11px;opacity:.85;margin-top:2px;"></div>' +
+        '</div>' +
+        '<button id="kh-update-btn" style="flex:none;padding:8px 14px;border:none;border-radius:8px;' +
+          'background:#fff;color:#6d5636;font-weight:700;font-size:12px;cursor:pointer;">Perbarui</button>' +
+        '<button id="kh-update-close" style="flex:none;border:none;background:transparent;color:#fff;' +
+          'font-size:18px;cursor:pointer;line-height:1;">✕</button>';
+      document.body.appendChild(el);
+      document.getElementById('kh-update-close').onclick = function(){ el.style.display = 'none'; };
+      document.getElementById('kh-update-btn').onclick = khApplyUpdate;
+    }
+    document.getElementById('kh-update-ver').textContent = 'v' + j.version;
+    document.getElementById('kh-update-notes').textContent = j.notes || '';
+    document.getElementById('kh-update-btn').textContent = _khIsApk() ? 'Unduh APK' : 'Muat ulang';
+    el.style.display = 'flex';
+  }
+
+  function khApplyUpdate() {
+    var j = _khUpdateInfo || {};
+    if (_khIsApk()) {
+      // Konten APK dibundel di dalam aplikasi → buka halaman unduhan APK baru
+      window.open(j.apk || 'https://github.com/defadistiro/kana/actions', '_blank');
+      return;
+    }
+    // PWA / browser: minta service worker cek versi baru lalu muat ulang
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function(r){
+          if (r && r.update) r.update().catch(function(){});
+          setTimeout(function(){ location.reload(); }, 400);
+        }).catch(function(){ location.reload(); });
+        return;
+      }
+    } catch(e) {}
+    location.reload();
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var lbl = document.getElementById('kh-ver-label');
+    if (lbl) lbl.textContent = 'v' + APP_VERSION;
+    setTimeout(khCekUpdate, 3000);
+    setInterval(khCekUpdate, 15 * 60 * 1000);
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'visible') khCekUpdate();
+    });
+  });
+</script>
 
   </body>
 </html>
