@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
-  "notes": "Cetak PDF di APK sekarang memakai dialog cetak Android (Save as PDF) untuk invoice, kwitansi, dan laporan.",
+  "version": "1.4.0",
+  "notes": "Cetak PDF sekarang langsung menyimpan file PDF ke Downloads (tanpa HTML perantara dan tanpa dialog cetak).",
   "apk": "https://github.com/defadistiro/kana/actions"
 }

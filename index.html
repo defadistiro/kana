@@ -13019,7 +13019,7 @@ ${printScript}
           <span style="font-size:22px;">⚙️</span>
           <div>
             <div class="pg-modal-head-title">Pengaturan</div>
-            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.3.0</span></div>
+            <div class="pg-modal-head-sub">KaaHennaa · Konfigurasi Aplikasi · <span id="kh-ver-label">v1.4.0</span></div>
           </div>
         </div>
         <button onclick="tutupModalPengaturan()" class="pg-modal-close-btn">✕</button>
@@ -14080,7 +14080,7 @@ function json(obj) {
   function _khPrintOrDownload(htmlContent, filename){
     if(window.KaaHennaaApp && typeof window.KaaHennaaApp.cetakPdf === 'function'){
       window.KaaHennaaApp.cetakPdf(filename, htmlContent);
-      showToast('🖨️ Pilih "Save as PDF" di dialog cetak');
+      showToast('📄 Membuat PDF...');
       return;
     }
     if(_isAndroidWebView() || (window.KaaHennaaApp && typeof window.KaaHennaaApp.saveFile === 'function')){
@@ -15699,7 +15699,7 @@ function cetakRekapPayment() {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.4.0';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 
