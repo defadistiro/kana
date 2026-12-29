@@ -1,0 +1,2 @@
+{"waktu":"2026-12-23","dari":"koordinator","jenis":"tugas","ringkas":"Tambah fitur Ekspor Rekap Keuangan (JSON+CSV per bulan) di PWA app/index.html; lingkup app/**; tanpa shell; catat log sebelum kerja.","status":"diterima"}
+{"waktu":"2026-12-23T00:00:00Z","dari":"koordinator","jenis":"tugas","ringkas":"Telaah & perbaiki selisih angka RINGKASAN Ekspor Rekap Keuangan (DP/Pelunasan/Cicilan vs riwayat; kasus Astonia Wo); bukti analitik-iterasi/rekap-keuangan-2026-12.md.","status":"diterima"}

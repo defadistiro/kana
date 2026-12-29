@@ -1,0 +1,5 @@
+{
+  "version": "1.6.1",
+  "notes": "Perbaikan ringkasan Ekspor Rekap Keuangan: DP/Pelunasan/Cicilan murni dari riwayat pembayaran, nilai booking tanpa riwayat dipisah ke 'Belum Tercatat'; status booking kini menghitung riwayat pembayaran.",
+  "apk": "https://github.com/defadistiro/kana/actions"
+}
