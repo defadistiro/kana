@@ -1941,6 +1941,13 @@ body.dark .lap-card{background:var(--surface-2)}
 body.dark .info-card,body.dark .lap-card{background:var(--surface-3)}
 body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
 
+/* ── JENIS FONT (Pengaturan → Tampilan) ── */
+body.kh-font-sans,body.kh-font-sans *{font-family:Arial,Helvetica,sans-serif !important}
+body.kh-font-serif,body.kh-font-serif *{font-family:Georgia,'Times New Roman',serif !important}
+body.kh-font-playfair,body.kh-font-playfair *{font-family:'Playfair Display',Georgia,'Times New Roman',serif !important}
+body.kh-font-rounded,body.kh-font-rounded *{font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif !important}
+body.kh-font-mono,body.kh-font-mono *{font-family:'Courier New',ui-monospace,Consolas,monospace !important}
+
 </style>
   </head>
   <body>
@@ -1958,9 +1965,6 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
           <div class="app-logo-sub">Manajemen Booking Henna Wedding</div>
         </div>
         <div class="app-header-actions">
-          <button class="btn-icon" onclick="khAturNotifikasi()" title="Notifikasi" aria-label="Notifikasi">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </button>
           <button class="btn-icon" onclick="bukaModalPengaturan()" title="Pengaturan" aria-label="Pengaturan">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
           </button>
@@ -2437,10 +2441,6 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
           </div>
 
           <div id="daftar-list-pane" class="dsub-pane active">
-          <div class="swipe-hint">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/><polyline points="16 12 12 16 8 12"/></svg>
-            <span>Geser kanan-kiri untuk pindah menu</span>
-          </div>
           <div class="card fade-in">
             <div class="card-title">✦ Daftar Booking</div>
 
@@ -6276,7 +6276,7 @@ function refreshCalendar() {
 
       // ========== NAVIGASI SWIPE KANAN-KIRI (ganti menu/tab) ==========
       // Deteksi sentuh horizontal di area scroll utama; geser kanan = tab sebelumnya, geser kiri = tab berikutnya
-      // DISAKTIFKAN saat tab kalender agar geser kalender (ganti bulan) tidak berpindah menu
+      // Khusus tab kalender: swipe tidak pindah menu, tapi mengganti bulan (kiri = bulan berikutnya, kanan = sebelumnya)
       function setupSwipeNavigation() {
         const scrollArea = document.getElementById("mainScroll");
         if (!scrollArea) return;
@@ -6304,10 +6304,11 @@ function refreshCalendar() {
           }
           if (isScrolling) return; // biarkan scroll vertikal berjalan normal
 
-          // Jika di kalender, biarkan geser horizontal untuk navigasi bulan (tidak pindah menu)
-          if (isCalendarTab) return;
-
-          // Cegah scroll horizontal yang tidak diinginkan saat swipe navigasi
+          // Cegah scroll horizontal yang tidak diinginkan saat swipe (termasuk saat di kalender)
+          if (isCalendarTab) {
+            if (Math.abs(diffX) > 20) e.preventDefault();
+            return;
+          }
           if (Math.abs(diffX) > 20) {
             e.preventDefault();
           }
@@ -6315,12 +6316,6 @@ function refreshCalendar() {
 
         scrollArea.addEventListener("touchend", (e) => {
           if (!startX || !startY || isScrolling) {
-            startX = 0; startY = 0; startTime = 0; isScrolling = false;
-            return;
-          }
-
-          // Jika di kalender, tidak pindah menu saat geser
-          if (isCalendarTab) {
             startX = 0; startY = 0; startTime = 0; isScrolling = false;
             return;
           }
@@ -6333,8 +6328,20 @@ function refreshCalendar() {
           const threshold = 50;
           const fastThreshold = 25;
           const fastTime = 400;
+          const isSwipe = Math.abs(diffX) >= threshold || (diffTime <= fastTime && Math.abs(diffX) >= fastThreshold);
 
-          if (Math.abs(diffX) >= threshold || (diffTime <= fastTime && Math.abs(diffX) >= fastThreshold)) {
+          // Di kalender: swipe TIDAK pindah menu, tapi ganti bulan
+          // Geser ke kiri → bulan berikutnya, geser ke kanan → bulan sebelumnya
+          if (isCalendarTab) {
+            if (isSwipe) {
+              if (diffX > 0) changeMonth(1);
+              else changeMonth(-1);
+            }
+            startX = 0; startY = 0; startTime = 0; isScrolling = false;
+            return;
+          }
+
+          if (isSwipe) {
             if (diffX > 0) {
               // Geser ke kiri → tab berikutnya
               goToTab(currentTabIndex + 1);
@@ -13463,6 +13470,42 @@ ${printScript}
               <div id="theme-dark-badge" class="pg-theme-badge" style="background:var(--surface-3);color:var(--tx-3);">⬜ Tidak aktif</div>
             </div>
           </div>
+
+          <!-- NOTIFIKASI (dipindah dari header, tepat di bawah tema) -->
+          <div class="pg-card" style="margin-top:14px;">
+            <div class="pg-card-title" style="margin-bottom:10px;">🔔 Notifikasi</div>
+            <div class="pg-hint" style="margin:0 0 10px;font-style:normal;">Atur pengingat jadwal booking dan kirim notifikasi percobaan. Izin notifikasi akan diminta saat tombol ditekan.</div>
+            <button type="button" onclick="khAturNotifikasi()" class="pg-btn-outline" style="margin-top:0;">🔔 Atur Notifikasi</button>
+          </div>
+
+          <!-- JENIS & UKURAN FONT -->
+          <div class="pg-card" style="margin-top:14px;">
+            <div class="pg-card-title" style="margin-bottom:10px;">🔤 Jenis &amp; Ukuran Font</div>
+            <div>
+              <label class="pg-label" for="pg-font-family">Jenis Font</label>
+              <select id="pg-font-family" class="pg-input" onchange="pgSetFontFamily(this.value)">
+                <option value="default">Default (Inter / Playfair)</option>
+                <option value="sans">Sans-serif (Arial)</option>
+                <option value="serif">Serif (Georgia)</option>
+                <option value="playfair">Playfair Display</option>
+                <option value="rounded">Rounded (Trebuchet MS)</option>
+                <option value="mono">Monospace</option>
+              </select>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="pg-label" for="pg-font-scale">Ukuran Font</label>
+              <select id="pg-font-scale" class="pg-input" onchange="pgSetFontScale(this.value)">
+                <option value="0.9">Kecil (90%)</option>
+                <option value="1">Normal (100%)</option>
+                <option value="1.1">Besar (110%)</option>
+                <option value="1.2">Sangat Besar (120%)</option>
+                <option value="1.3">Ekstra Besar (130%)</option>
+              </select>
+            </div>
+            <div id="pg-font-preview" style="margin-top:12px;padding:10px 12px;background:var(--surface);border:1px dashed var(--bdr);border-radius:var(--r-s);font-size:13px;color:var(--tx-2);line-height:1.5;">
+              Contoh teks: KaaHennaa — Manajemen Booking Henna Wedding
+            </div>
+          </div>
         </div>
 
         <!-- TAB: IDENTITAS BISNIS -->
@@ -14765,6 +14808,18 @@ function json(obj) {
     const s = pgGetSettings();
     // Theme
     pgRenderThemeCards(s.theme || 'light');
+    // Font
+    const fSel = document.getElementById('pg-font-family');
+    if (fSel) {
+      const validFonts = ['default','sans','serif','playfair','rounded','mono'];
+      fSel.value = validFonts.indexOf(s.fontFamily) >= 0 ? s.fontFamily : 'default';
+    }
+    const fsSel = document.getElementById('pg-font-scale');
+    if (fsSel) {
+      const validScales = ['0.9','1','1.1','1.2','1.3'];
+      const scStr = String(s.fontScale || '1');
+      fsSel.value = validScales.indexOf(scStr) >= 0 ? scStr : '1';
+    }
     // Bisnis
     document.getElementById('pg-alamat').value       = s.alamat || '';
     document.getElementById('pg-wa-admin').value     = s.waAdmin || '';
@@ -14810,6 +14865,35 @@ function json(obj) {
       document.body.classList.remove('dark');
       document.body.classList.remove('dark-mode');
     }
+  }
+
+  // ---- FONT: jenis & ukuran ----
+  function applyFontSettings(family, scale) {
+    const families = ['default','sans','serif','playfair','rounded','mono'];
+    families.forEach(f => {
+      if (f !== 'default') document.body.classList.remove('kh-font-' + f);
+    });
+    if (families.indexOf(family) >= 0 && family !== 'default') {
+      document.body.classList.add('kh-font-' + family);
+    }
+    let sc = parseFloat(scale);
+    if (!isFinite(sc) || sc <= 0) sc = 1;
+    sc = Math.max(0.85, Math.min(1.4, sc));
+    document.body.style.zoom = (sc === 1) ? '' : String(sc);
+    const preview = document.getElementById('pg-font-preview');
+    if (preview) {
+      preview.textContent = 'Contoh teks: KaaHennaa — Manajemen Booking Henna Wedding (' + Math.round(sc * 100) + '%)';
+    }
+  }
+  function pgSetFontFamily(family) {
+    pgSaveSettings({ fontFamily: family });
+    const s = pgGetSettings();
+    applyFontSettings(family, s.fontScale || 1);
+  }
+  function pgSetFontScale(scale) {
+    pgSaveSettings({ fontScale: String(scale) });
+    const s = pgGetSettings();
+    applyFontSettings(s.fontFamily || 'default', scale);
   }
 
   function pgRenderThemeCards(theme) {
@@ -15182,10 +15266,11 @@ function json(obj) {
     return msg;
   }
 
-  // ---- INIT THEME saat load ----
+  // ---- INIT THEME & FONT saat load ----
   (function() {
     const s = pgGetSettings();
     if(s.theme === 'dark') applyTheme('dark');
+    applyFontSettings(s.fontFamily || 'default', s.fontScale || 1);
   })();
 
   // ============================================================
@@ -16609,7 +16694,7 @@ function eksporRekapKeuangan(format) {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.6.3';
+  var APP_VERSION = '1.6.4';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 

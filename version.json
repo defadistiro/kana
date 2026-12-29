@@ -1,5 +1,5 @@
 {
-  "version": "1.6.3",
-  "notes": "Perbaikan layar kosong setelah update: memperbaiki error JavaScript pada efek fade-in dan memastikan kartu tampil di semua tab. Efek fade-in vertikal saat scroll, kalender dikunci dari swipe (ganti bulan lewat tombol), hari libur Indonesia, dan tata letak kartu.",
+  "version": "1.6.4",
+  "notes": "Hapus teks geser kanan-kiri di Daftar Booking. Tombol notifikasi dipindah dari header ke Pengaturan tepat di bawah Tema. Tambah pengaturan jenis font dan ukuran font di Pengaturan > Tampilan. Kalender kini bisa digeser kiri/kanan untuk ganti bulan tanpa berpindah menu.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
