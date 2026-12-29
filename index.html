@@ -6357,30 +6357,54 @@ function refreshCalendar() {
 
       // ========== EFEK FADE-IN VERTIKAL SAAT SCROLL ==========
       // Elemen dengan class .fade-in akan muncul dengan efek fade-in saat di-scroll ke bawah
+      let _khFadeInElements = [];
+      let _khFadeInHandlers = [];
+
       function setupFadeIn() {
         const scrollArea = document.getElementById("mainScroll");
         if (!scrollArea) return;
 
-        const elements = document.querySelectorAll(".fade-in");
-        if (elements.length === 0) return;
+        _khFadeInElements = Array.from(document.querySelectorAll(".fade-in"));
+        if (_khFadeInElements.length === 0) return;
 
         const onScroll = () => {
-          const st = scrollArea.scrollTop || 0;
-          constvh = window.innerHeight || document.documentElement.clientHeight;
-          elements.forEach((el) => {
+          // vh = tinggi area pandang yang benar-benar terlihat
+          const vh = Math.max(
+            window.innerHeight || 0,
+            scrollArea.clientHeight || 0,
+            document.documentElement.clientHeight || 0,
+            1
+          );
+          _khFadeInElements.forEach((el) => {
+            if (el.classList.contains("visible")) return;
             const rect = el.getBoundingClientRect();
-            const elTop = st + rect.top;
-            const elBottom = elTop + rect.height;
-            // Muncul saat elemen hampir masuk layar (80% dari tinggi viewport)
-            if (elTop < st + vh * 0.85 && elBottom > st) {
+            // Elemen tersembunyi (display:none) punya rect 0 → belum dianggap terlihat.
+            // Muncul saat bagian atas elemen masuk 85% tinggi layar dan bagian bawah belum lewat atas layar.
+            if (rect.height > 0 && rect.top < vh * 0.85 && rect.bottom > 0) {
               el.classList.add("visible");
             }
           });
         };
 
+        _khFadeInHandlers.push(onScroll);
         scrollArea.addEventListener("scroll", onScroll, { passive: true });
-        // Jalankan sekali untuk elemen yang sudah terlihat saat load
+        window.addEventListener("resize", onScroll, { passive: true });
+        window.addEventListener("load", () => {
+          requestAnimationFrame(() => requestAnimationFrame(onScroll));
+        });
+        // Jalankan setelah layout stabil agar posisi elemen akurat
         onScroll();
+        requestAnimationFrame(() => requestAnimationFrame(onScroll));
+      }
+
+      // Panggil ulang fade-in (dipakai saat pindah tab / konten berubah)
+      function refreshFadeIn() {
+        if (!_khFadeInHandlers || _khFadeInHandlers.length === 0) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          _khFadeInHandlers.forEach((fn) => {
+            try { fn(); } catch (e) {}
+          });
+        }));
       }
 
       // ========== TAB NAVIGATION ==========
@@ -6456,6 +6480,8 @@ function refreshCalendar() {
           requestAnimationFrame(() => {
             const ms2 = document.getElementById("mainScroll");
             if (ms2) ms2.scrollTop = 0;
+            // Tampilkan kartu fade-in di tab yang baru dibuka
+            refreshFadeIn();
           });
         });
       }
@@ -16583,7 +16609,7 @@ function eksporRekapKeuangan(format) {
 <!-- ═══ PEMBARUAN APLIKASI ═══ -->
 <script>
   // Versi aplikasi ini. Setiap rilis: naikkan angka ini DAN version.json di repo.
-  var APP_VERSION = '1.6.2';
+  var APP_VERSION = '1.6.3';
   var KH_UPDATE_URL = 'https://raw.githubusercontent.com/defadistiro/kana/main/version.json';
   var _khUpdateInfo = null;
 

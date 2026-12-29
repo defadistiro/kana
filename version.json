@@ -1,5 +1,5 @@
 {
-  "version": "1.6.2",
-  "notes": "Perbaikan desain: efek fade-in vertikal saat scroll, kalender dikunci dari swipe navigasi, tombol ganti bulan kalender tetap berfungsi, tambahan hari libur Indonesia (tanggal merah) di kalender, dan tata letak kartu yang lebih longgar tanpa tabel.",
+  "version": "1.6.3",
+  "notes": "Perbaikan layar kosong setelah update: memperbaiki error JavaScript pada efek fade-in dan memastikan kartu tampil di semua tab. Efek fade-in vertikal saat scroll, kalender dikunci dari swipe (ganti bulan lewat tombol), hari libur Indonesia, dan tata letak kartu.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
