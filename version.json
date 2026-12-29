@@ -1,5 +1,5 @@
 {
-  "version": "1.6.1",
-  "notes": "Perbaikan ringkasan Ekspor Rekap Keuangan: DP/Pelunasan/Cicilan murni dari riwayat pembayaran, nilai booking tanpa riwayat dipisah ke 'Belum Tercatat'; status booking kini menghitung riwayat pembayaran.",
+  "version": "1.6.2",
+  "notes": "Perbaikan desain: efek fade-in vertikal saat scroll, kalender dikunci dari swipe navigasi, tombol ganti bulan kalender tetap berfungsi, tambahan hari libur Indonesia (tanggal merah) di kalender, dan tata letak kartu yang lebih longgar tanpa tabel.",
   "apk": "https://github.com/defadistiro/kana/actions"
 }
