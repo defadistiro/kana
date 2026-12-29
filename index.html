@@ -544,6 +544,21 @@ body.dark .calendar-day.today{background:rgba(212,169,106,.07)}
 .event-vendor{font-size:8px;color:var(--tx-3)}
 .calendar-more-events{font-size:8px;color:var(--tx-3);text-align:center;background:var(--surface-2);border-radius:3px;padding:2px;margin-top:1px;cursor:pointer}
 
+/* ── HARI LIBUR INDONESIA ── */
+.calendar-day.holiday{
+  background:var(--red-bg);
+  border-top:2px solid var(--red);
+}
+.calendar-day.holiday .calendar-date{
+  color:var(--red);
+  font-weight:800;
+}
+.calendar-day.holiday:hover{background:var(--red-bg)}
+.calendar-holiday-label{
+  font-size:7px;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.2px;text-align:center;line-height:1.1;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:3px;
+}
+body.dark .calendar-holiday-label{color:#f87171}
+
 /* ── BADGES ── */
 .badge,.payment-badge,.dp-badge,.full-badge,.unknown-badge,
 .dp-status,.full-status,.unknown-status,.edited-badge{
@@ -1823,30 +1838,16 @@ body.dark .ringkasan-stok-saldo { background: #064e3b; color: #6ee7b7; }
    Konsisten di seluruh halaman: efek gerak halus, swipe navigasi, minimal tabel
 ════════════════════════════════════════════════════════════════════════════════════ */
 
-/* ── PARALLAX LAYER ── */
-.parallax-wrap{
-  position:relative;overflow:hidden;
+/* ── FADE-IN VERTIKAL SAAT SCROLL ── */
+.fade-in{
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+  will-change:opacity,transform;
 }
-.parallax-bg{
-  position:absolute;inset:0;
-  background:linear-gradient(135deg, var(--brand-bg), rgba(255,255,255,.4));
-  background-size:200% 200%;
-  animation:parallaxGradient 10s ease infinite;
-  z-index:-1;
-  will-change:background-position;
-}
-@keyframes parallaxGradient{
-  0%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-  100%{background-position:0% 50%}
-}
-.parallax-layer{
-  position:absolute;inset:0;
-  background-image:radial-gradient(circle at 50% 50%, rgba(124,92,58,.06) 0%, transparent 60%);
-  will-change:transform;
-}
-body.dark .parallax-layer{
-  background-image:radial-gradient(circle at 50% 50%, rgba(212,169,106,.08) 0%, transparent 60%);
+.fade-in.visible{
+  opacity:1;
+  transform:translateY(0);
 }
 
 /* ── TRANSI HALUS ANTAR TAB / MENU ── */
@@ -1970,9 +1971,7 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
       <main class="main-scroll" id="mainScroll">
         <!-- Home Tab -->
         <div id="home" class="tab-pane active">
-          <div class="card parallax-wrap">
-            <div class="parallax-bg"></div>
-            <div class="parallax-layer" data-parallax="0.2"></div>
+          <div class="card fade-in">
             <div class="card-title">📊 Dashboard</div>
             <div class="stats-grid">
               <div class="stat-tile">
@@ -2002,7 +2001,7 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
             </div>
           </div>
 
-          <div class="card">
+          <div class="card fade-in">
             <div class="card-title">📅 Jadwal Mendatang</div>
             <div class="calendar-grid" id="jadwalCalendar">
               <!-- Calendar items will be added here -->
@@ -2010,7 +2009,7 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
           </div>
 
           <!-- Pengantin Hari Ini -->
-          <div class="card">
+          <div class="card fade-in">
             <div class="card-title">👰 Pengantin Hari Ini</div>
             <div class="card-table" id="listPengantin"></div>
           </div>
@@ -2151,13 +2150,7 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
         <!-- ========== TAB KALENDER BARU ========== -->
 <!-- Kalender Tab -->
 <div id="calendar" class="tab-pane">
-    <div class="swipe-hint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/><polyline points="16 12 12 16 8 12"/></svg>
-      <span>Geser kanan-kiri untuk pindah menu</span>
-    </div>
-    <div class="card parallax-wrap">
-        <div class="parallax-bg"></div>
-        <div class="parallax-layer" data-parallax="0.18"></div>
+    <div class="card fade-in">
             <div class="card-title">📅 Kalender Booking</div>
         <div class="cal-shell">
             <div class="calendar-header">
@@ -2448,9 +2441,7 @@ body.dark .swipe-hint{background:var(--surface-3);border-color:var(--bdr)}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/><polyline points="16 12 12 16 8 12"/></svg>
             <span>Geser kanan-kiri untuk pindah menu</span>
           </div>
-          <div class="card parallax-wrap">
-            <div class="parallax-bg"></div>
-            <div class="parallax-layer" data-parallax="0.15"></div>
+          <div class="card fade-in">
             <div class="card-title">✦ Daftar Booking</div>
 
             <!-- Filter bulan & tahun -->
@@ -3135,6 +3126,7 @@ let calendarEvents = [];
       // ── NAVIGASI SWIPE (kanan-kiri ganti menu/tab) ──
       const tabOrder = ["home","booking","daftar","calendar","input-pengeluaran","list-pengeluaran","ranking"];
       let currentTabIndex = 0;
+      let isCalendarTab = false; // kunci swipe saat di kalender
 
       // Initialize on page load
       document.addEventListener("DOMContentLoaded", function () {
@@ -3188,8 +3180,8 @@ let calendarEvents = [];
         // Setup navigasi geser (swipe) kanan-kiri untuk ganti menu
         setupSwipeNavigation();
 
-        // Setup efek parallax pada elemen visual saat scroll
-        setupParallax();
+        // Setup efek fade-in vertikal saat scroll
+        setupFadeIn();
 
         // Calculate initial total
         hitungTotal();
@@ -4256,6 +4248,35 @@ function loadCalendarEvents() {
     
 }
 
+// ── DAFTAR HARI LIBUR INDONESIA (tanggal tetap + estimasi cuti bersama) ──
+// Format: MM-DD (bulan-tanggal)
+const INDONESIA_HOLIDAYS = {
+  "01-01": "Tahun Baru Masehi",
+  "01-28": "Imlek",
+  "03-03": "Hari Nyepi",
+  "03-27": "Wafat Isa Almasih",
+  "03-31": "Idul Fitri (1 Syawal)",
+  "04-01": "Cuti Bersama Idul Fitri",
+  "04-02": "Cuti Bersama Idul Fitri",
+  "04-22": "Kenaikan Yesus Kristus",
+  "05-01": "Hari Buruh Internasional",
+  "05-27": "Hari Raya Waisak",
+  "06-01": "Lahir Pancasila",
+  "06-27": "Idul Adha (10 Dzulhijah)",
+  "07-01": "Tahun Baru Hijriah",
+  "09-16": "Maulid Nabi Muhammad",
+  "08-17": "Hari Kemerdekaan RI",
+  "12-25": "Hari Natal",
+};
+
+// Cek apakah tanggal adalah hari libur Indonesia
+function isIndonesiaHoliday(dateString) {
+  // dateString format: YYYY-MM-DD
+  const parts = dateString.split('-');
+  const mmdd = parts[1] + '-' + parts[2];
+  return INDONESIA_HOLIDAYS[mmdd] || null;
+}
+
 // ========== FUNGSI UPDATE KALENDER ==========
 function updateCalendar() {
     const calendarContainer = document.getElementById('calendarView');
@@ -4317,6 +4338,17 @@ function updateCalendar() {
         dateSpan.className = 'calendar-date';
         dateSpan.textContent = day;
         dayElement.appendChild(dateSpan);
+        
+        // Tandai hari libur Indonesia
+        const holidayName = isIndonesiaHoliday(dateString);
+        if (holidayName) {
+          dayElement.classList.add('holiday');
+          const holidayLabel = document.createElement('div');
+          holidayLabel.className = 'calendar-holiday-label';
+          holidayLabel.textContent = holidayName;
+          dayElement.appendChild(holidayLabel);
+          dayElement.title = holidayName;
+        }
         
         // Tampilkan event jika ada
         if (dayEvents.length > 0) {
@@ -6244,6 +6276,7 @@ function refreshCalendar() {
 
       // ========== NAVIGASI SWIPE KANAN-KIRI (ganti menu/tab) ==========
       // Deteksi sentuh horizontal di area scroll utama; geser kanan = tab sebelumnya, geser kiri = tab berikutnya
+      // DISAKTIFKAN saat tab kalender agar geser kalender (ganti bulan) tidak berpindah menu
       function setupSwipeNavigation() {
         const scrollArea = document.getElementById("mainScroll");
         if (!scrollArea) return;
@@ -6271,6 +6304,9 @@ function refreshCalendar() {
           }
           if (isScrolling) return; // biarkan scroll vertikal berjalan normal
 
+          // Jika di kalender, biarkan geser horizontal untuk navigasi bulan (tidak pindah menu)
+          if (isCalendarTab) return;
+
           // Cegah scroll horizontal yang tidak diinginkan saat swipe navigasi
           if (Math.abs(diffX) > 20) {
             e.preventDefault();
@@ -6279,6 +6315,12 @@ function refreshCalendar() {
 
         scrollArea.addEventListener("touchend", (e) => {
           if (!startX || !startY || isScrolling) {
+            startX = 0; startY = 0; startTime = 0; isScrolling = false;
+            return;
+          }
+
+          // Jika di kalender, tidak pindah menu saat geser
+          if (isCalendarTab) {
             startX = 0; startY = 0; startTime = 0; isScrolling = false;
             return;
           }
@@ -6313,26 +6355,31 @@ function refreshCalendar() {
         openTab(tabOrder[next]);
       }
 
-      // ========== EFEK PARALLAX PADA SCROLL ==========
-      // Elemen dengan data-parallax bergerak lebih lambat dari scroll (efek kedalaman)
-      function setupParallax() {
+      // ========== EFEK FADE-IN VERTIKAL SAAT SCROLL ==========
+      // Elemen dengan class .fade-in akan muncul dengan efek fade-in saat di-scroll ke bawah
+      function setupFadeIn() {
         const scrollArea = document.getElementById("mainScroll");
         if (!scrollArea) return;
 
-        const layers = document.querySelectorAll(".parallax-layer");
-        if (layers.length === 0) return;
+        const elements = document.querySelectorAll(".fade-in");
+        if (elements.length === 0) return;
 
         const onScroll = () => {
           const st = scrollArea.scrollTop || 0;
-          layers.forEach((layer) => {
-            const speed = parseFloat(layer.getAttribute("data-parallax") || "0.15");
-            const y = st * speed;
-            layer.style.transform = `translateY(${y}px)`;
+          constvh = window.innerHeight || document.documentElement.clientHeight;
+          elements.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            const elTop = st + rect.top;
+            const elBottom = elTop + rect.height;
+            // Muncul saat elemen hampir masuk layar (80% dari tinggi viewport)
+            if (elTop < st + vh * 0.85 && elBottom > st) {
+              el.classList.add("visible");
+            }
           });
         };
 
         scrollArea.addEventListener("scroll", onScroll, { passive: true });
-        // Jalankan sekali agar posisi awal tertarik
+        // Jalankan sekali untuk elemen yang sudah terlihat saat load
         onScroll();
       }
 
@@ -6361,6 +6408,9 @@ function refreshCalendar() {
         // Show selected
         const selectedTab = document.getElementById(tabName);
         if (selectedTab) selectedTab.classList.add("active");
+
+        // Set flag kalender untuk kunci swipe navigasi
+        isCalendarTab = (tabName === "calendar");
 
         // Track indeks tab aktif untuk navigasi geser
         const idx = tabOrder.indexOf(tabName);
